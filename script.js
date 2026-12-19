@@ -257,6 +257,10 @@ function removeAiTypingIndicator() {
 ====================================================== */
 
 function generatePortfolioResponse(question) {
+  if (includesAiTerm(normalizeAiText(question), ["simulados", "tce-go"])) {
+    return "J.V. Simulados é uma plataforma de estudos para Windows e Android, com JavaFX, Flutter e SQLite. O código e os instaladores estão disponíveis na seção Projetos.";
+  }
+
   const normalizedQuestion = normalizeAiText(question);
 
   if (
