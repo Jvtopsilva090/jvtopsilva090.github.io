@@ -1696,3 +1696,10 @@ img {
     transform: none;
   }
 }
+
+
+/* Featured cross-platform project */
+.project-featured { border-color: #7461d6; background: linear-gradient(145deg, rgba(80,64,153,.19), transparent 65%); }
+.project-featured .project-icon { font-family: Orbitron, sans-serif; font-weight: 700; color: #9c83ff; }
+.project-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: auto; }
+.project-featured .project-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
