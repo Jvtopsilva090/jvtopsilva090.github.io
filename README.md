@@ -1,54 +1,26 @@
-⚡ João Vitor | Portfólio
+# Portfólio de João Vitor Ferreira da Silva
 
-<p align="center">
-  <img src="banner.png" alt="Banner João Vitor" width="100%">
-</p><p align="center">
-  <a href="https://jvtopsilva090.github.io">
-    <img src="https://img.shields.io/badge/Acessar%20Portfólio-00C853?style=for-the-badge&logo=googlechrome&logoColor=white">
-  </a>
-  <img src="https://img.shields.io/badge/Status-Online-success?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Licença-MIT-blue?style=for-the-badge">
-</p>---
+Portfólio pessoal com projetos de desenvolvimento e links para código e demonstrações.
 
-🚀 Portfólio
+[Visitar o portfólio](https://jvtopsilva090.github.io/) · [J.V. Simulados](https://github.com/Jvtopsilva090/jv-simulados)
 
-Acesse:
+## Tecnologias
 
-🌐 https://jvtopsilva090.github.io
+- HTML5, CSS3 e JavaScript
+- GitHub Pages para hospedagem
 
----
+## Executar localmente
 
-💻 Tecnologias
+Abra `index.html` no navegador ou sirva a pasta com um servidor HTTP local.
 
-- HTML5
-- CSS3
-- JavaScript
-- GitHub Pages
+## Projeto em destaque
 
----
+O J.V. Simulados oferece aplicativos para Android e Windows com simulados, revisão e acompanhamento de estudos. Os instaladores estão nas [releases do projeto](https://github.com/Jvtopsilva090/jv-simulados/releases/latest).
 
-✨ Recursos
+## Publicação
 
-- 📱 Layout Responsivo
-- ⚡ Interface moderna
-- 🌙 Animações suaves
-- 📂 Projetos organizados
-- 📞 Contato direto
+O site é publicado pelo GitHub Pages a partir deste repositório. Confira a prévia local antes de enviar alterações.
 
----
+## Créditos
 
-🖼️ Preview
-
-<p align="center">
-  <img src="banner.png" alt="Preview do Portfólio">
-</p>---
-
-👨‍💻 Desenvolvedor
-
-João Vitor Ferreira da Silva
-
-Backend • Mobile • Linux • Windows • Inteligência Artificial
-
----
-
-⭐ Se gostou do projeto, deixe uma estrela no repositório!
+João Vitor Ferreira da Silva.
