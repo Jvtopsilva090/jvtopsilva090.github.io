@@ -1,26 +1,30 @@
-# Portfólio de João Vitor Ferreira da Silva
+# João Vitor · JV Desktop
 
-Portfólio pessoal com projetos de desenvolvimento e links para código e demonstrações.
+Portfólio interativo inspirado em ambientes de trabalho de desktop. Desenvolvido em HTML, CSS e JavaScript, com identidade visual própria em roxo.
 
-[Visitar o portfólio](https://jvtopsilva090.github.io/) · [J.V. Simulados](https://github.com/Jvtopsilva090/jv-simulados)
+[Visitar o portfólio](https://jvtopsilva090.github.io/)
 
-## Tecnologias
+## Recursos
 
-- HTML5, CSS3 e JavaScript
-- GitHub Pages para hospedagem
+- Introdução animada com opção de pular e tela de entrada
+- Área de trabalho com widgets, Dock e janelas móveis
+- Sobre, projetos, tecnologias, formação e contato
+- Terminal com comandos locais e assistente de perguntas frequentes
+- Interface responsiva e suporte a movimento reduzido
+- Versão anterior disponível em `classic.html`
 
-## Executar localmente
+## Executar
 
-Abra `index.html` no navegador ou sirva a pasta com um servidor HTTP local.
-
-## Projeto em destaque
-
-O J.V. Simulados oferece aplicativos para Android e Windows com simulados, revisão e acompanhamento de estudos. Os instaladores estão nas [releases do projeto](https://github.com/Jvtopsilva090/jv-simulados/releases/latest).
+Abra `index.html` ou execute `python3 -m http.server 8000` na pasta e acesse `http://localhost:8000`.
 
 ## Publicação
 
-O site é publicado pelo GitHub Pages a partir deste repositório. Confira a prévia local antes de enviar alterações.
+O site usa GitHub Pages neste repositório. Os arquivos `desktop.css`, `desktop.js` e `wallpaper.svg` devem permanecer junto de `index.html`.
 
-## Créditos
+## Personalização
 
-João Vitor Ferreira da Silva.
+Os aplicativos, projetos e dados de contato estão em `desktop.js`. Os estilos estão em `desktop.css` e o fundo em `wallpaper.svg`. O assistente responde localmente com informações do portfólio.
+
+## Autor
+
+João Vitor Ferreira da Silva · Goiânia, Goiás
