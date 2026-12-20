@@ -21,7 +21,6 @@ const projects=[
  ['Calculadora CPL','Aplicação desktop para cálculos e operações específicas.','Java · Desktop · POO','CalculadoraCPL'],
  ['Projeto CRUD','Aplicação de cadastro, consulta, edição e exclusão de dados.','Flutter · Dart · CRUD','ProjetoCRUDFACUL'],
  ['TechStore','Projeto acadêmico de arquitetura de software e serviços.','Backend · APIs','TechStore'],
- ['JV Connect','Projeto de aplicativo social multiplataforma em desenvolvimento.','Mobile · Flutter','jv-connect']
 ];
 const tech=['Java','Spring Boot','JavaFX','Flutter','Dart','JavaScript','HTML','CSS','PostgreSQL','SQLite','Firebase','Supabase','Git','GitHub','Linux','Windows','Bash','API REST'];
 const action=(id,label)=>'<button class="action secondary" data-open="'+id+'">'+label+'</button>';
@@ -58,8 +57,8 @@ function openWindow(id){
  if(windows.has(id)){focusWindow(id);return}
  const w=document.createElement('section');w.className='window';w.setAttribute('aria-label',apps[id][0]);
  const offset=windows.size%5;
- w.style.left='max(16px, calc((100% - min(760px, 70%)) / 2 + '+(offset*12)+'px))';
- w.style.top='max(12px, calc((100% - min(520px, 85%)) / 2 + '+(offset*10)+'px))';
+ w.style.left='clamp(8px, calc((100% - min(760px, 100% - 32px)) / 2 + '+(offset*8)+'px), max(8px, 100% - min(760px, 100% - 32px) - 8px))';
+ w.style.top='clamp(8px, calc((100% - min(520px, 100% - 24px)) / 2 + '+(offset*6)+'px), max(8px, 100% - min(520px, 100% - 24px) - 8px))';
  w.innerHTML='<div class="titlebar"><div class="traffic"><button class="close" aria-label="Fechar" title="Fechar">×</button><button class="minimize" aria-label="Minimizar" title="Minimizar">−</button><button class="maximize" aria-label="Maximizar" title="Maximizar">+</button></div><span class="window-title">'+apps[id][0]+'</span></div><div class="window-body"><div class="content">'+content(id)+'</div></div>';
  $('workspace').append(w);windows.set(id,w);focusWindow(id);updateDock();
  w.addEventListener('pointerdown',()=>focusWindow(id));
