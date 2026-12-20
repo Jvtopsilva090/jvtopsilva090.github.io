@@ -33,3 +33,7 @@ O navegador interno exibe dados públicos do GitHub pela API, sujeito a limites 
 ## Autor
 
 João Vitor Ferreira da Silva · Goiânia, Goiás
+
+## Verificação
+
+Execute `node tests/desktop.test.cjs` para verificar a geração das páginas, o PDF, os modos de relógio e a persistência das notas.
