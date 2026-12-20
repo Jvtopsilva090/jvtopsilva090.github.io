@@ -37,7 +37,7 @@ function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null
 function save(){
  if(restoring)return;
  const list=[...wins].map(([id,w])=>({id,page:w.page,hidden:w.el.hidden,left:w.el.style.left,top:w.el.style.top,width:w.el.style.width,height:w.el.style.height,max:w.el.classList.contains('maximized'),data:w.data,history:w.history,hi:w.hi,scroll:w.scroll||0,innerScroll:w.innerScroll||0,z:+w.el.style.zIndex}));
- try{localStorage.setItem(stateKey,JSON.stringify({prefs,windows:list,active}))}catch{}
+ try{localStorage.setItem(stateKey,JSON.stringify({layoutVersion:2,prefs,windows:list,active}))}catch{}
 }
 function applyPrefs(){
  const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=prefs.wall;r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
@@ -178,7 +178,10 @@ function init(){
  const saved=readState();if(saved?.prefs)prefs={...prefs,...saved.prefs};applyPrefs();dock();
  restoring=true;
  if(saved?.windows?.length){
-  for(const item of saved.windows.filter(v=>apps[v.id]).sort((a,b)=>(a.z||0)-(b.z||0)))openWin(item.id,item.page,item);
+  for(const item of saved.windows.filter(v=>apps[v.id]).sort((a,b)=>(a.z||0)-(b.z||0))){
+   if(saved.layoutVersion!==2&&parseFloat(item.top)<30)delete item.top;
+   openWin(item.id,item.page,item);
+  }
   if(saved.active&&wins.has(saved.active)&&!wins.get(saved.active).el.hidden)focusWin(saved.active,false);else nextActive();
  }else if(!saved)openWin('finder','about');
  restoring=false;save();
