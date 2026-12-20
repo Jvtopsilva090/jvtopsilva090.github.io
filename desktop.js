@@ -1,131 +1,213 @@
 'use strict';
-const $ = id => document.getElementById(id);
-const icons = {
- about: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
- projects: '<path d="M3 6h7l2 3h9v11H3z"/><path d="M3 6V4h7l2 2h7v3"/>',
- skills: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
- education: '<path d="m2 9 10-5 10 5-10 5zM6 12v5q6 5 12 0v-5m4-3v8"/>',
- contact: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
- terminal: '<path d="m4 6 6 6-6 6m9 0h7"/>',
- assistant: '<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3m-5 11h.01m10 0h.01m-8 3h6"/>'
+const $=id=>document.getElementById(id);
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+ linkedin:'<path d="M5 9v11M5 5h.01M10 20V9m0 5q0-5 5-5t5 5v6"/>',instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',notifications:'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/>',
+ finder:'<path d="M3 5h7l2 3h9v12H3z"/>',
+ launchpad:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ browser:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>',
+ github:'<path d="M8 19c-5 1-5-3-7-3m15 6v-4q0-2-2-3c5 0 7-3 7-7q0-2-2-4l-1-3-4 2q-2-1-5 0L5 1 4 5Q2 7 2 9c0 4 3 6 7 6q-2 1-2 4v3"/>',
+ terminal:'<path d="m3 6 7 6-7 6m10 0h8"/>',
+ mail:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 7 9-7"/>',
+ notes:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M8 12h8m-8 4h6"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
+ calculator:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8m-8 5h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/>',
+ settings:'<circle cx="12" cy="12" r="4"/><path d="m9 2 1 3h4l1-3 4 3-1 3 3 2v4l-3 2 1 3-4 3-1-3h-4l-1 3-4-3 1-3-3-2v-4l3-2-1-3z"/>',
+ documents:'<path d="M5 2h10l5 5v15H5zM14 2v6h6M8 13h9m-9 4h9"/>',
+ award:'<circle cx="12" cy="8" r="6"/><path d="m8 13-2 9 6-3 6 3-2-9"/>',
+ projects:'<path d="M3 6h7l2 3h9v11H3zM3 6V4h7l2 2h7v3"/>',
+ photos:'<rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 18 6-6 4 4 4-6 5 8"/>',
+ code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-16-4 20"/>',
+ assistant:'<rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3m-5 11h1m8 0h1m-8 4h6"/>',
+ trash:'<path d="M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/>',
+ search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+ bell:'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/>',
+ controls:'<path d="M3 6h12m4 0h2M3 12h3m4 0h11M3 18h12m4 0h2"/><circle cx="17" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'
 };
-const apps = {
- about:['Sobre mim','about'],projects:['Projetos','projects'],skills:['Tecnologias','skills'],
- education:['Formação','education'],contact:['Contato','contact'],terminal:['Terminal','terminal'],assistant:['Assistente JV','assistant']
+const svg=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||paths.finder)+'</svg>';
+const apps={
+ finder:'Finder',launchpad:'Aplicativos',browser:'Safari',github:'GitHub',terminal:'Terminal',mail:'Mail',notes:'Notas',calendar:'Calendário',clock:'Relógio',calculator:'Calculadora',settings:'Ajustes',documents:'Documentos',award:'Certificados',photos:'Fotos',code:'Código aberto',assistant:'Assistente JV',trash:'Lixo',linkedin:'LinkedIn',instagram:'Instagram',notifications:'Notificações'
 };
-function icon(id){return '<span class="app-icon icon-'+id+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[id]+'</svg></span>'}
-document.querySelectorAll('.desktop-icons [data-open]').forEach(b=>{b.querySelector('.app-icon').outerHTML=icon(b.dataset.open)});
-$('dock').innerHTML=Object.entries(apps).map(([id,[name]])=>'<button data-open="'+id+'" title="'+name+'" aria-label="'+name+'">'+icon(id)+'</button>').join('');
-const projects=[
- ['J.V. Simulados','Plataforma de estudos para concursos com simulados por disciplina, revisão de erros, histórico e cronograma.','Java 21 · JavaFX · Flutter · SQLite','jv-simulados'],
- ['Calculadora CPL','Aplicação desktop para cálculos e operações específicas.','Java · Desktop · POO','CalculadoraCPL'],
- ['Projeto CRUD','Aplicação de cadastro, consulta, edição e exclusão de dados.','Flutter · Dart · CRUD','ProjetoCRUDFACUL'],
- ['TechStore','Projeto acadêmico de arquitetura de software e serviços.','Backend · APIs','TechStore'],
-];
-const tech=['Java','Spring Boot','JavaFX','Flutter','Dart','JavaScript','HTML','CSS','PostgreSQL','SQLite','Firebase','Supabase','Git','GitHub','Linux','Windows','Bash','API REST'];
-const action=(id,label)=>'<button class="action secondary" data-open="'+id+'">'+label+'</button>';
-const link=(url,label)=>'<a class="action" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
-const gh='https://github.com/Jvtopsilva090';
-const linkedin='https://www.linkedin.com/in/jo%C3%A3o-vitor-ferreira-da-silva-5593ab224';
-const email='mailto:jvtopdasilvinha0901@gmail.com';
-const tags=arr=>'<div class="tags">'+arr.map(x=>'<span class="tag">'+x+'</span>').join('')+'</div>';
-function aboutContent(){return '<div class="hero-card"><span class="avatar">JV</span><div><span class="status">● Aberto a oportunidades</span><h1>João Vitor Ferreira da Silva</h1><p>Desenvolvedor Backend & Mobile · Goiânia, GO</p></div></div><div class="actions">'+action('education','Formação')+action('contact','Contato')+link(gh,'GitHub')+'</div><h2>Sobre mim</h2><p>Sou desenvolvedor com foco em backend, aplicativos mobile e automação. Gosto de transformar problemas reais em sistemas eficientes usando Java, Flutter e bancos de dados.</p><h2>O que eu desenvolvo</h2><div class="cards">'+[['skills','Backend e APIs','Serviços, integração e dados.'],['projects','Aplicações','Sistemas desktop e mobile.'],['terminal','Automação','Scripts e ferramentas para Linux e Windows.']].map(([id,t,d])=>'<article class="card">'+icon(id)+'<h3>'+t+'</h3><p>'+d+'</p></article>').join('')+'</div>'}
-function projectsContent(){return '<span class="eyebrow">Meu trabalho</span><h1>Projetos</h1><p>Explore meus projetos e seus repositórios.</p><div class="project-list">'+projects.map(([name,desc,stack,repo])=>'<article class="project-card"><span class="eyebrow">Projeto</span><h2>'+name+'</h2><p>'+desc+'</p>'+tags(stack.split(' · '))+'<div class="actions">'+link(gh+'/'+repo,'Ver GitHub')+(repo==='jv-simulados'?link(gh+'/'+repo+'/releases/latest','Releases'):'')+'</div></article>').join('')+'</div>'}
-function content(id){
- switch(id){
- case 'about':return aboutContent();
- case 'projects':return projectsContent();
- case 'skills':return '<span class="eyebrow">Ferramentas</span><h1>Tecnologias</h1><p>Minha stack de desenvolvimento e ferramentas de trabalho.</p>'+tags(tech)+'<h2>Áreas de atuação</h2><div class="cards">'+[['skills','Backend','Java, APIs REST e integração.'],['projects','Mobile','Flutter e Dart.'],['terminal','Automação','Bash, Linux e Windows.']].map(([i,t,d])=>'<article class="card">'+icon(i)+'<h3>'+t+'</h3><p>'+d+'</p></article>').join('')+'</div>';
- case 'education':return '<span class="eyebrow">Trajetória</span><h1>Formação</h1><div class="project-card"><h2>Análise e Desenvolvimento de Sistemas</h2><p>PUC Goiás · Ensino a distância</p><p>Projetos acadêmicos com Java, testes unitários, arquitetura de software e desenvolvimento de aplicações.</p></div>'+tags(['Arquitetura','JUnit 5','APIs REST']);
- case 'contact':return '<span class="eyebrow">Conecte-se</span><h1>Contato</h1><p>Vamos conversar sobre oportunidades e projetos de tecnologia.</p><div class="actions">'+link(email,'Enviar e-mail')+link(linkedin,'LinkedIn')+link(gh,'GitHub')+link('https://www.instagram.com/jv_shelby_0901','Instagram')+'</div><p>Goiânia · Goiás · Brasil</p>';
- case 'terminal':return '<span class="eyebrow">Console interativo</span><h1>Terminal JV</h1><div class="terminal-screen" id="terminalLog"><p>JV Desktop 1.0</p><p>Digite help para ver os comandos.</p></div><form class="terminal-form" id="terminalForm"><input aria-label="Comando" id="command" autocomplete="off" placeholder="Digite um comando"><button class="action">Executar</button></form>';
- case 'assistant':return '<span class="eyebrow">Ajuda do portfólio</span><h1>Assistente JV</h1><p>Pergunte sobre projetos, tecnologias, formação ou contato.</p><div class="chat-log" id="chatLog" aria-live="polite"><div class="bubble">Olá! Posso orientar você pelas informações deste portfólio.</div></div><div class="actions">'+['Projetos','Tecnologias','Contato'].map(q=>'<button class="action secondary" data-question="'+q+'">'+q+'</button>').join('')+'</div><form class="chat-form" id="chatForm"><input aria-label="Sua pergunta" id="question" placeholder="Escreva uma pergunta" maxlength="300" required><button class="action">Enviar</button></form>';
- }
+const icon=id=>'<span class="app-icon ic-'+id+'">'+svg(id)+'</span>';
+const portrait=(size='')=>'<span class="portrait '+size+'"><img src="https://github.com/Jvtopsilva090.png?size=256" alt="" onerror="this.remove()"></span>';
+const stateKey='jv-desktop-v2';
+let prefs={theme:'light',wall:'city',brightness:100,volume:35},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
+function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null')}catch{return null}}
+function save(){
+ if(restoring)return;
+ const list=[...wins].map(([id,w])=>({id,page:w.page,hidden:w.el.hidden,left:w.el.style.left,top:w.el.style.top,width:w.el.style.width,height:w.el.style.height,max:w.el.classList.contains('maximized'),data:w.data,history:w.history,hi:w.hi,scroll:w.scroll||0,innerScroll:w.innerScroll||0,z:+w.el.style.zIndex}));
+ try{localStorage.setItem(stateKey,JSON.stringify({prefs,windows:list,active}))}catch{}
 }
-const windows=new Map();let z=10,active=null;
-function focusWindow(id){
- const w=windows.get(id);if(!w)return;
- w.hidden=false;w.style.zIndex=++z;active=id;$('activeName').textContent=apps[id][0];
- windows.forEach((el,key)=>el.classList.toggle('inactive',key!==id));
+function applyPrefs(){
+ const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=prefs.wall;r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
 }
-function closeWindow(id){const w=windows.get(id);if(!w)return;w.remove();windows.delete(id);updateDock();restoreActive()}
-function restoreActive(){let best=null;windows.forEach((w,id)=>{if(!w.hidden&&(!best||+w.style.zIndex>+best[1].style.zIndex))best=[id,w]});if(best)focusWindow(best[0]);else{active=null;$('activeName').textContent='Finder'}}
-function updateDock(){document.querySelectorAll('#dock [data-open]').forEach(b=>b.classList.toggle('running',windows.has(b.dataset.open)))}
-function openWindow(id){
+function setPref(key,value){prefs[key]=value;applyPrefs();save()}
+function toast(title,message){
+ const el=document.createElement('div');el.className='toast';el.innerHTML='<b>'+escapeHTML(title)+'</b>'+escapeHTML(message);$('toastStack').append(el);setTimeout(()=>el.remove(),4500);
+}
+function chime(){
+ if(!prefs.volume)return;
+ try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=740;g.gain.setValueAtTime(prefs.volume/100*.10,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.23);o.onended=()=>ctx.close()}catch{}
+}
+function dock(){
+ const ids=['finder','launchpad','browser','terminal','mail','notes','calendar','code','photos','clock','calculator','settings','github','documents','linkedin','instagram','trash'];
+ $('dock').innerHTML=ids.map(id=>'<button data-open="'+id+'" title="'+apps[id]+'" aria-label="'+apps[id]+'">'+icon(id)+'</button>').join('');
+ updateDock();
+}
+function updateDock(){document.querySelectorAll('#dock [data-open]').forEach(b=>b.classList.toggle('running',wins.has(b.dataset.open)))}
+function focusWin(id,doSave=true){
+ const w=wins.get(id);if(!w)return;
+ w.el.hidden=false;w.el.style.zIndex=++z;active=id;$('activeApp').textContent=apps[id];
+ wins.forEach((v,k)=>v.el.classList.toggle('inactive',k!==id));if(doSave)save();
+}
+function nextActive(){
+ const list=[...wins].filter(([,w])=>!w.el.hidden).sort((a,b)=>+b[1].el.style.zIndex- +a[1].el.style.zIndex);
+ if(list.length)focusWin(list[0][0],false);else{active=null;$('activeApp').textContent='Finder'}save();
+}
+function closeWin(id){const w=wins.get(id);if(!w)return;w.el.remove();wins.delete(id);updateDock();nextActive()}
+function minimizeWin(id){const w=wins.get(id);if(w){w.el.hidden=true;nextActive()}}
+function renderWin(id){
+ const w=wins.get(id);if(!w)return;const body=w.el.querySelector('.window-body');
+ body.innerHTML=renderApp(id,w);bindApp(id,w);
+ const inner=body.querySelector('.content');
+ body.scrollTop=w.scroll||0;if(inner)inner.scrollTop=w.innerScroll||0;
+ body.onscroll=()=>{w.scroll=body.scrollTop;save()};
+ if(inner)inner.onscroll=()=>{w.innerScroll=inner.scrollTop;save()};
+}
+function navigate(id,page,record=true){
+ const w=wins.get(id);if(!w){openWin(id,page);return}
+ if(record&&page!==w.page){w.history=w.history.slice(0,w.hi+1);w.history.push(page);w.hi++}
+ w.page=page;w.scroll=0;w.innerScroll=0;renderWin(id);focusWin(id);save();
+}
+function historyMove(id,delta){const w=wins.get(id);if(!w)return;const i=w.hi+delta;if(i<0||i>=w.history.length)return;w.hi=i;navigate(id,w.history[i],false)}
+function openWin(id,page,restore){
  if(!apps[id])return;
- $('systemPanel').hidden=true;$('systemMenu').setAttribute('aria-expanded','false');
- if(windows.has(id)){focusWindow(id);return}
- const w=document.createElement('section');w.className='window';w.setAttribute('aria-label',apps[id][0]);
- const offset=windows.size%5;
- w.style.left='clamp(8px, calc((100% - min(760px, 100% - 32px)) / 2 + '+(offset*8)+'px), max(8px, 100% - min(760px, 100% - 32px) - 8px))';
- w.style.top='clamp(8px, calc((100% - min(520px, 100% - 24px)) / 2 + '+(offset*6)+'px), max(8px, 100% - min(520px, 100% - 24px) - 8px))';
- w.innerHTML='<div class="titlebar"><div class="traffic"><button class="close" aria-label="Fechar" title="Fechar">×</button><button class="minimize" aria-label="Minimizar" title="Minimizar">−</button><button class="maximize" aria-label="Maximizar" title="Maximizar">+</button></div><span class="window-title">'+apps[id][0]+'</span></div><div class="window-body"><div class="content">'+content(id)+'</div></div>';
- $('workspace').append(w);windows.set(id,w);focusWindow(id);updateDock();
- w.addEventListener('pointerdown',()=>focusWindow(id));
- w.querySelector('.close').onclick=()=>closeWindow(id);
- w.querySelector('.minimize').onclick=()=>{w.hidden=true;restoreActive()};
- const maximize=()=>w.classList.toggle('maximized');
- w.querySelector('.maximize').onclick=maximize;
- const bar=w.querySelector('.titlebar');bar.addEventListener('dblclick',e=>{if(!e.target.closest('button'))maximize()});
+ closePanels();
+ if(wins.has(id)){if(page&&page!==wins.get(id).page)navigate(id,page);else focusWin(id);return}
+ const el=document.createElement('section');el.className='window';el.setAttribute('aria-label',apps[id]);
+ const p=page||defaultPage(id),offset=(wins.size%5)*9;
+ const area=$('workspace'),aw=area.clientWidth,ah=area.clientHeight;
+ el.style.left=Math.max(5,Math.min(Math.max(5,aw-Math.min(800,aw-24)-5),(aw-Math.min(800,aw-24))/2+offset))+'px';
+ el.style.top=Math.max(5,Math.min(Math.max(5,ah-Math.min(555,ah-16)-5),(ah-Math.min(555,ah-16))/2+offset))+'px';
+ const w={el,page:p,scroll:restore?.scroll||0,innerScroll:restore?.innerScroll||0,data:restore?.data||{},history:restore?.history||[p],hi:restore?.hi||0};wins.set(id,w);
+ el.innerHTML='<div class="titlebar"><div class="traffic"><button class="close" title="Fechar" aria-label="Fechar">×</button><button class="min" title="Minimizar" aria-label="Minimizar">−</button><button class="max" title="Maximizar" aria-label="Maximizar">+</button></div><strong>'+apps[id]+'</strong></div><div class="window-body"></div>';
+ area.append(el);
+ if(restore){
+  for(const k of ['left','top','width','height'])if(restore[k])el.style[k]=restore[k];
+  el.classList.toggle('maximized',!!restore.max);
+ }
+ el.addEventListener('pointerdown',()=>{if(active!==id)focusWin(id)});
+ el.querySelector('.close').onclick=()=>closeWin(id);
+ el.querySelector('.min').onclick=()=>minimizeWin(id);
+ el.querySelector('.max').onclick=()=>{el.classList.toggle('maximized');save()};
+ const bar=el.querySelector('.titlebar');
+ bar.addEventListener('dblclick',e=>{if(!e.target.closest('button')){el.classList.toggle('maximized');save()}});
  bar.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<=600)return;
-  const area=$('workspace').getBoundingClientRect(),r=w.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,x=r.left-area.left,y=r.top-area.top;
+  if(e.target.closest('button')||el.classList.contains('maximized')||innerWidth<=620)return;
+  const x=e.clientX,y=e.clientY,l=parseFloat(el.style.left)||0,t=parseFloat(el.style.top)||0;
   bar.setPointerCapture(e.pointerId);
-  const move=ev=>{w.style.left=Math.max(0,Math.min(area.width-100,x+ev.clientX-sx))+'px';w.style.top=Math.max(0,Math.min(area.height-42,y+ev.clientY-sy))+'px'};
-  const end=()=>{bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',end);bar.removeEventListener('pointercancel',end)};
+  const move=ev=>{el.style.left=Math.max(0,Math.min(area.clientWidth-100,l+ev.clientX-x))+'px';el.style.top=Math.max(0,Math.min(area.clientHeight-43,t+ev.clientY-y))+'px'};
+  const end=()=>{bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',end);bar.removeEventListener('pointercancel',end);save()};
   bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
  });
- if(id==='terminal')bindTerminal();
- if(id==='assistant')bindChat();
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>save()).observe(el);
+ renderWin(id);focusWin(id,!restore);if(restore)el.hidden=!!restore.hidden;updateDock();
 }
-function appendLine(container,text,cls){const p=document.createElement('p');p.textContent=text;if(cls)p.className=cls;container.append(p);container.scrollTop=container.scrollHeight}
-function bindTerminal(){
- $('terminalForm').onsubmit=e=>{e.preventDefault();const input=$('command'),raw=input.value.trim(),cmd=raw.toLowerCase(),log=$('terminalLog');input.value='';if(!cmd)return;
- appendLine(log,'jv@desktop:~$ '+raw);
- const replies={help:'help · about · projects · skills · education · contact · clear',about:'João Vitor — Backend & Mobile',projects:projects.map(p=>p[0]).join('\n'),skills:tech.join(', '),education:'ADS · PUC Goiás',contact:'jvtopdasilvinha0901@gmail.com'};
- if(cmd==='clear'){log.replaceChildren();return}
- if(['about','projects','skills','education','contact'].includes(cmd))openWindow(cmd);
- appendLine(log,replies[cmd]||'Comando desconhecido. Digite help.');
- };
+function closePanels(){for(const id of ['menuPanel','controlPanel','searchPanel'])$(id).hidden=true;document.querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+const menuItems={
+ brand:[['Sobre este portfólio','finder','about'],['Ajustes','settings'],['Reproduzir introdução','!boot'],['Tela de entrada','!lock'],['Versão clássica','!classic']],
+ file:[['Documentos','documents'],['Currículo','documents','resume'],['Fechar janela','!close']],
+ edit:[['Notas','notes'],['Buscar','!search']],
+ view:[['Tema claro / escuro','!theme'],['Papel de parede','settings','appearance'],['Tela cheia','!fullscreen']],
+ go:[['Sobre mim','finder','about'],['Projetos','finder','projects'],['Aplicativos','launchpad'],['Terminal','terminal'],['GitHub','github']],
+ window:[['Minimizar','!min'],['Maximizar','!max'],['Mostrar aplicativos','launchpad']],
+ help:[['Ajuda do portfólio','finder','help'],['Terminal','terminal'],['Assistente JV','assistant']]
+};
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>toast('Tela cheia','O navegador não permitiu esta ação.'))}
+function runAction(id,page){
+ if(!id.startsWith('!')){openWin(id,page);return}
+ closePanels();
+ if(id==='!boot')startBoot(true);
+ if(id==='!lock'){$('desktop').hidden=true;$('lock').hidden=false}
+ if(id==='!classic')location.href='classic.html';
+ if(id==='!search')showSearch();
+ if(id==='!theme'){setPref('theme',prefs.theme==='dark'?'light':'dark');toast('Aparência','Tema alterado.')}
+ if(id==='!fullscreen')fullscreen();
+ if(id==='!close'&&active)closeWin(active);
+ if(id==='!min'&&active)minimizeWin(active);
+ if(id==='!max'&&active){wins.get(active).el.classList.toggle('maximized');save()}
 }
-function ask(q){
- const log=$('chatLog');if(!log||!q.trim())return;
- const add=(s,cls)=>{const d=document.createElement('div');d.className='bubble '+cls;d.textContent=s;log.append(d)};
- add(q,'user');const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- let a='Posso ajudar com projetos, tecnologias, formação e contato. Escolha uma dessas opções.';
- if(/projet|simulad/.test(t))a='Os projetos incluem J.V. Simulados, Calculadora CPL, Projeto CRUD, TechStore e JV Connect. Abra Projetos no Dock para conferir os links.';
- else if(/tecn|stack|linguag|java|flutter/.test(t))a='João utiliza '+tech.join(', ')+'.';
- else if(/contat|email|linkedin/.test(t))a='Você pode acessar a janela Contato ou escrever para jvtopdasilvinha0901@gmail.com.';
- else if(/forma|faculd|puc|estud/.test(t))a='João estudou Análise e Desenvolvimento de Sistemas na PUC Goiás.';
- add(a,'');log.lastElementChild.scrollIntoView({block:'nearest'});
+function showMenu(key,button){
+ const p=$('menuPanel');if(!p.hidden&&p.dataset.key===key){closePanels();return}
+ closePanels();p.dataset.key=key;p.innerHTML=menuItems[key].map(([label,id,page],i)=>'<button data-menu-item="'+i+'">'+label+'</button>').join('');
+ p.style.left=Math.min(button.getBoundingClientRect().left,innerWidth-200)+'px';p.hidden=false;button.setAttribute('aria-expanded','true');
 }
-function bindChat(){$('chatForm').onsubmit=e=>{e.preventDefault();const q=$('question');ask(q.value);q.value=''}}
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-open]');if(b)openWindow(b.dataset.open);
- const q=e.target.closest('[data-question]');if(q)ask(q.dataset.question);
- if(!e.target.closest('#systemPanel')&&!e.target.closest('#systemMenu')){$('systemPanel').hidden=true;$('systemMenu').setAttribute('aria-expanded','false')}
-});
-$('systemMenu').onclick=()=>{const p=$('systemPanel');p.hidden=!p.hidden;$('systemMenu').setAttribute('aria-expanded',String(!p.hidden))};
-function lock(){ $('intro').hidden=true;$('desktop').hidden=true;$('lock').hidden=false;$('systemPanel').hidden=true;$('systemMenu').setAttribute('aria-expanded','false') }
-function unlock(){ $('intro').hidden=true;$('lock').hidden=true;$('desktop').hidden=false;if(!windows.size)openWindow('about');try{sessionStorage.setItem('jv-visited','1')}catch{} }
-let timer;
-function intro(){clearInterval(timer);$('desktop').hidden=true;$('lock').hidden=true;$('intro').hidden=false;
- const start=Date.now();$('bootStatus').textContent='Iniciando ambiente · 0%';
- timer=setInterval(()=>{const p=Math.min(100,Math.round((Date.now()-start)/35));$('bootStatus').textContent='Iniciando ambiente · '+p+'%';if(p===100){clearInterval(timer);lock()}},80);
- const track=document.querySelector('.boot-track i');track.style.animation='none';void track.offsetWidth;track.style.animation='';
- const art=document.querySelector('.boot-art path');art.style.animation='none';void art.getBoundingClientRect();art.style.animation='';
+function showSearch(){$('controlPanel').hidden=true;$('menuPanel').hidden=true;$('searchPanel').hidden=false;$('searchInput').value='';searchResults('');$('searchInput').focus()}
+function searchResults(q){
+ const term=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const entries=Object.entries(apps).filter(([id,n])=>(id+' '+n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(term));
+ $('searchResults').innerHTML=entries.slice(0,8).map(([id,n])=>'<button data-open="'+id+'">'+icon(id)+n+'</button>').join('')||'<p>Nenhum aplicativo encontrado.</p>';
 }
-$('skip').onclick=()=>{clearInterval(timer);lock()};
-$('unlock').onclick=unlock;$('lockButton').onclick=lock;$('replay').onclick=intro;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('lock').hidden)unlock();$('systemPanel').hidden=true;$('systemMenu').setAttribute('aria-expanded','false')}});
-function clocks(){
- const d=new Date(),fmt=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'});
- $('menuClock').textContent=fmt.format(d);$('lockClock').textContent=fmt.format(d);
- $('lockDate').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(d);
- $('hourHand').style.transform='translateX(-50%) rotate('+((d.getHours()%12)*30+d.getMinutes()/2)+'deg)';
- $('minuteHand').style.transform='translateX(-50%) rotate('+(d.getMinutes()*6)+'deg)';
- $('secondHand').style.transform='translateX(-50%) rotate('+(d.getSeconds()*6)+'deg)';
+function showControl(){
+ const p=$('controlPanel');if(!p.hidden){closePanels();return}closePanels();p.hidden=false;renderControl();
 }
-clocks();setInterval(clocks,1000);
-let visited=false;try{visited=sessionStorage.getItem('jv-visited')==='1'}catch{}
-if(visited||matchMedia('(prefers-reduced-motion: reduce)').matches)unlock();else intro();
+const walls={city:'Cidade',aurora:'Aurora',midnight:'Noturno',sunset:'Pôr do sol'};
+function renderControl(){
+ $('controlPanel').innerHTML='<h3>Central de controle</h3><div class="control-grid"><div class="control-tile"><b>Rede</b><span>'+(navigator.onLine?'Online':'Offline')+'</span></div><button class="control-tile" data-action="!theme"><b>'+(prefs.theme==='dark'?'Tema escuro':'Tema claro')+'</b><span>Alternar tema</span></button><button class="control-tile" data-action="!fullscreen"><b>Tela cheia</b><span>Alternar</span></button><button class="control-tile" data-open="settings"><b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label><div class="wall-options">'+Object.entries(walls).map(([id,n])=>'<button data-wall="'+id+'" class="'+(prefs.wall===id?'selected':'')+'">'+n+'</button>').join('')+'</div></div>';
+}
+function startBoot(replay=false){
+ clearTimeout(bootTimer);$('boot').hidden=false;$('lock').hidden=true;
+ const finish=()=>{$('boot').hidden=true;toast('João Vitor','Bem-vindo ao meu portfólio. Explore os aplicativos no Dock.')};
+ bootTimer=setTimeout(finish,2500);$('skipBoot').onclick=()=>{clearTimeout(bootTimer);finish()};
+}
+function updateTime(){
+ const d=new Date(),time=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(d);
+ const month=$('widgetMonth');if(month&&month.dataset.key!==d.getFullYear()+'-'+d.getMonth()){
+  month.dataset.key=d.getFullYear()+'-'+d.getMonth();month.textContent=d.toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
+  const first=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7,days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  let cells=['S','T','Q','Q','S','S','D'].map(x=>'<span>'+x+'</span>').join('')+'<span></span>'.repeat(first);
+  for(let i=1;i<=days;i++)cells+='<span class="'+(i===d.getDate()?'today':'')+'">'+i+'</span>';
+  $('miniCalendar').className='mini-grid';$('miniCalendar').innerHTML=cells;
+ }
+ $('dateButton').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'numeric',month:'short'}).format(d)+' · '+time;
+ $('lockTime').textContent=time;$('lockDate').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(d);
+ updateClocks(d);
+}
+function init(){
+ const saved=readState();if(saved?.prefs)prefs={...prefs,...saved.prefs};applyPrefs();dock();
+ restoring=true;
+ if(saved?.windows?.length){
+  for(const item of saved.windows.filter(v=>apps[v.id]).sort((a,b)=>(a.z||0)-(b.z||0)))openWin(item.id,item.page,item);
+  if(saved.active&&wins.has(saved.active)&&!wins.get(saved.active).el.hidden)focusWin(saved.active,false);else nextActive();
+ }else if(!saved)openWin('finder','about');
+ restoring=false;save();
+ updateTime();setInterval(updateTime,1000);
+ $('unlock').onclick=()=>{$('lock').hidden=true;$('desktop').hidden=false};
+ $('brand').onclick=()=>showMenu('brand',$('brand'));
+ $('noticeButton').innerHTML=svg('bell');$('noticeButton').onclick=()=>openWin('notifications');
+ $('spotlightButton').innerHTML=svg('search');$('controlButton').innerHTML=svg('controls');
+ $('spotlightButton').onclick=showSearch;$('controlButton').onclick=showControl;$('dateButton').onclick=()=>openWin('calendar');
+ $('searchInput').oninput=e=>searchResults(e.target.value);
+ $('searchInput').onkeydown=e=>{if(e.key==='Enter')$('searchResults').querySelector('button[data-open]')?.click()};
+ document.querySelectorAll('.desktop-files [data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-open]');if(!b){if(!e.target.closest('.popover,.search-box'))closePanels();return}
+  if(b.dataset.open){openWin(b.dataset.open,b.dataset.page);return}
+  if(b.dataset.menu){showMenu(b.dataset.menu,b);return}
+  if(b.dataset.menuItem!==undefined){const key=$('menuPanel').dataset.key;runAction(...menuItems[key][+b.dataset.menuItem].slice(1));return}
+  if(b.dataset.action){if(b.dataset.action==='!chime')chime();else runAction(b.dataset.action);return}
+  if(b.dataset.wall){setPref('wall',b.dataset.wall);renderControl();return}
+  if(!b.closest('.popover,.menubar,.search-box'))closePanels();
+ });
+ document.addEventListener('input',e=>{if(e.target.dataset.pref){setPref(e.target.dataset.pref,+e.target.value)}});
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();showSearch()}
+  if(e.key==='Escape'){closePanels();if(!$('lock').hidden)$('unlock').click()}
+ });
+ if(!saved&&!matchMedia('(prefers-reduced-motion: reduce)').matches)startBoot();
+ else if(saved&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.querySelector('.shade').animate?.([{opacity:.65},{opacity:0}],{duration:450});
+ }
+}
+document.addEventListener('DOMContentLoaded',init);
