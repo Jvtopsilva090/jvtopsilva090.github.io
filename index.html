@@ -3,49 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17112d">
-<meta name="description" content="Área de trabalho interativa do portfólio de João Vitor Ferreira da Silva, desenvolvedor backend e mobile.">
-<title>JV Desktop · João Vitor</title>
+<meta name="theme-color" content="#211441">
+<meta name="description" content="Portfólio interativo de João Vitor Ferreira da Silva, desenvolvedor backend e mobile.">
+<title>JV Desktop · João Vitor Ferreira da Silva</title>
 <link rel="stylesheet" href="desktop.css">
 <script defer src="desktop.js"></script>
+<script defer src="apps.js"></script>
 </head>
 <body>
-<div class="wallpaper" aria-hidden="true"></div>
-<section id="intro" class="intro" aria-label="Introdução animada">
-  <button id="skip" class="skip">Pular introdução →</button>
-  <div class="boot-content"><div class="boot-mark">JV<span>.</span></div><p class="boot-title">João Vitor Desktop</p><svg class="boot-art" viewBox="0 0 600 120" aria-hidden="true"><path d="M5 108 H595 M35 108 V80 H75 V108 M90 108 V61 H125 V108 M140 108 V72 H175 V108 M193 108 V34 H231 V108 M207 34 V15 H217 V34 M249 108 V55 H290 V108 M310 108 V76 H340 V108 M357 108 V39 H397 V108 M373 39 V17 H383 V39 M414 108 V62 H455 V108 M473 108 V73 H508 V108 M526 108 V53 H565 V108"/></svg><div class="boot-track"><i></i></div><p id="bootStatus">Iniciando ambiente · 0%</p></div>
-</section>
-<section id="lock" class="lock" hidden aria-label="Tela de entrada">
-  <div class="lock-time"><p id="lockDate"></p><strong id="lockClock"></strong></div>
-  <button id="unlock" class="unlock"><span class="avatar">JV</span><b>João Vitor</b><small>Entrar na área de trabalho →</small></button>
-</section>
-<div id="desktop" class="desktop" hidden>
-  <header class="menubar">
-    <button id="systemMenu" class="system-mark" aria-label="Menu do sistema" aria-expanded="false">JV<span>.</span></button>
-    <strong id="activeName">Finder</strong>
-    <nav class="menu-links" aria-label="Navegação rápida">
-      <button data-open="about">Sobre</button><button data-open="projects">Projetos</button><button data-open="skills">Tecnologias</button><button data-open="contact">Contato</button>
-    </nav>
-    <div class="menu-right"><span class="online-dot"></span><span class="online-text">Disponível</span><time id="menuClock"></time></div>
-  </header>
-  <div id="systemPanel" class="system-panel" hidden>
-    <button data-open="about">Sobre este portfólio</button><button id="replay">Reproduzir introdução</button><button id="lockButton">Tela de entrada</button><a href="classic.html">Versão clássica</a>
-  </div>
-  <aside class="widgets" aria-label="Widgets">
-    <button class="widget profile-widget" data-open="about"><span class="avatar">JV</span><span><small><i class="online-dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
-    <div class="widget clock-widget" aria-label="Relógio"><div class="dial"><i id="hourHand"></i><i id="minuteHand"></i><i id="secondHand"></i><b></b></div></div>
-    <button class="widget location-widget" data-open="contact"><small>LOCALIZAÇÃO ↗</small><b>Goiânia</b><span>Goiás · Brasil</span></button>
-  </aside>
-  <aside class="desktop-icons" aria-label="Atalhos da área de trabalho">
-    <button data-open="about"><span class="app-icon icon-about">♙</span><small>Sobre mim</small></button>
-    <button data-open="projects"><span class="app-icon icon-projects">▰</span><small>Projetos</small></button>
-    <button data-open="education"><span class="app-icon icon-education">◇</span><small>Formação</small></button>
-    <button data-open="contact"><span class="app-icon icon-contact">✉</span><small>Contato</small></button>
-  </aside>
-  <main id="workspace" class="workspace" aria-label="Janelas do portfólio"></main>
-  <nav id="dock" class="dock" aria-label="Aplicativos"></nav>
-  <div class="desktop-caption">JV DESKTOP <span>·</span> PORTFÓLIO INTERATIVO</div>
+<div class="wallpaper" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+<div id="boot" class="boot" hidden>
+ <button id="skipBoot">Pular →</button>
+ <div class="boot-console" aria-hidden="true">[ OK ] JV Desktop kernel iniciado<br>[ OK ] Interface gráfica carregada<br>[ OK ] Finder e aplicativos disponíveis<br>[ OK ] Ambiente pronto</div><div class="boot-inner"><div class="boot-logo">JV<span>.</span></div><div class="boot-name">João Vitor Desktop</div>
+ <svg class="boot-lines" viewBox="0 0 640 160" aria-hidden="true"><path d="M4 146H636 M23 146V105H65V146 M79 146V83H117V146 M131 146V98H165V146 M181 146V52H223V146 M196 52V24H208V52 M240 146V74H285V146 M301 146V98H333V146 M349 146V56H392V146 M365 56V29H378V56 M409 146V88H449V146 M466 146V105H501V146 M520 146V73H560V146 M576 146V97H610V146"/></svg>
+ <div class="boot-progress"><i></i></div><p id="bootStatus">Iniciando ambiente</p></div>
 </div>
-<noscript><div class="noscript">Ative o JavaScript ou acesse a <a href="classic.html">versão clássica do portfólio</a>.</div></noscript>
-</body>
-</html>
+<section id="lock" class="lock" hidden><div><p id="lockDate"></p><strong id="lockTime"></strong></div><button id="unlock"><span class="portrait big"></span><b>João Vitor</b><small>Entrar na área de trabalho →</small></button></section>
+<div id="desktop" class="desktop">
+ <header class="menubar">
+  <button id="brand" class="brand" aria-label="Menu JV">JV<span>.</span></button><b id="activeApp">Finder</b>
+  <nav class="menus" aria-label="Menus"><button data-menu="file">Arquivo</button><button data-menu="edit">Editar</button><button data-menu="view">Visualizar</button><button data-menu="go">Ir</button><button data-menu="window">Janela</button><button data-menu="help">Ajuda</button></nav>
+  <div class="statusbar"><button id="noticeButton" title="Notificações" aria-label="Notificações"></button><button id="spotlightButton" title="Buscar (Ctrl K)" aria-label="Buscar"></button><button id="controlButton" title="Central de controle" aria-label="Central de controle"></button><button id="dateButton" title="Calendário"></button></div>
+ </header>
+ <div id="menuPanel" class="popover menu-panel" hidden></div>
+ <aside class="widgets">
+  <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
+  <button class="widget clock-widget" data-open="clock" aria-label="Abrir relógio"><span id="widgetClock"></span></button>
+  <button class="widget calendar-widget" data-open="calendar"><small id="widgetMonth"></small><div id="miniCalendar"></div></button>
+  <button class="widget location" data-open="contact"><small>LOCALIZAÇÃO</small><b>Goiânia</b><em>Goiás · Brasil</em></button>
+ </aside>
+ <aside class="desktop-files" aria-label="Arquivos na área de trabalho">
+  <button data-open="finder" data-page="about"><span data-icon="finder"></span><small>Sobre mim</small></button>
+  <button data-open="finder" data-page="projects"><span data-icon="projects"></span><small>Projetos</small></button>
+  <button data-open="finder" data-page="documents"><span data-icon="documents"></span><small>Documentos</small></button>
+  <button data-open="finder" data-page="achievements"><span data-icon="award"></span><small>Certificados</small></button>
+ </aside>
+ <main id="workspace" aria-label="Janelas"></main>
+ <nav id="dock" class="dock" aria-label="Aplicativos"></nav>
+ <div id="controlPanel" class="popover control-panel" hidden></div>
+ <div id="searchPanel" class="search-overlay" hidden><section class="search-box"><input id="searchInput" placeholder="Buscar aplicativos e seções…" aria-label="Buscar aplicativos"><div id="searchResults"></div><small>Esc para fechar · Enter para abrir</small></section></div>
+ <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+</div>
+<noscript><p>Ative o JavaScript para usar o JV Desktop ou abra <a href="classic.html">o portfólio clássico</a>.</p></noscript>
+</body></html>

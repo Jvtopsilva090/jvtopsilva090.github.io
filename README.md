@@ -1,29 +1,34 @@
-# João Vitor · JV Desktop
+# JV Desktop
 
-Portfólio interativo inspirado em ambientes de trabalho de desktop. Desenvolvido em HTML, CSS e JavaScript, com identidade visual própria em roxo.
-
-[Visitar o portfólio](https://jvtopsilva090.github.io/)
+Portfólio interativo de João Vitor Ferreira da Silva, publicado no GitHub Pages.
 
 ## Recursos
 
-- Introdução animada com opção de pular e tela de entrada
-- Área de trabalho com widgets, Dock e janelas móveis
-- Sobre, projetos, tecnologias, formação e contato
-- Terminal com comandos locais e assistente de perguntas frequentes
-- Interface responsiva e suporte a movimento reduzido
-- Versão anterior disponível em `classic.html`
+- Finder com apresentação, formação, projetos, tecnologias e documentos
+- Dock, aplicativos, busca com Ctrl/⌘ + K e janelas móveis
+- Navegador interno para perfis públicos e repositórios do GitHub
+- Editor de leitura de arquivos públicos, terminal local e assistente de perguntas frequentes
+- Relógios mundiais, cronômetro com voltas, calendário, calculadora e notas
+- Mail com mensagem de boas-vindas e composição encaminhada ao aplicativo de e-mail do visitante
+- Currículo PDF gerado com as informações públicas do portfólio
+- Temas claro e escuro, papéis de parede e central de controle
+- Preferências, janelas e notas mantidas no armazenamento local do navegador
+- Introdução na primeira visita e transição curta nas recargas
+- Versão anterior em classic.html
 
-## Executar
+## Executar localmente
 
-Abra `index.html` ou execute `python3 -m http.server 8000` na pasta e acesse `http://localhost:8000`.
-
-## Publicação
-
-O site usa GitHub Pages neste repositório. Os arquivos `desktop.css`, `desktop.js` e `wallpaper.svg` devem permanecer junto de `index.html`.
+Execute `python3 -m http.server 8000` e abra `http://localhost:8000`.
 
 ## Personalização
 
-Os aplicativos, projetos e dados de contato estão em `desktop.js`. Os estilos estão em `desktop.css` e o fundo em `wallpaper.svg`. O assistente responde localmente com informações do portfólio.
+`index.html` define a área de trabalho. `desktop.css` contém os estilos. `desktop.js` gerencia janelas e preferências. `apps.js` contém os aplicativos, dados do perfil e currículo.
+
+A foto usa temporariamente o avatar público do GitHub. Para substituí-la, adicione a foto ao repositório e altere a função `portrait` em `desktop.js`. Certificados e capturas reais dos projetos podem ser adicionados quando disponíveis. As miniaturas atuais são ilustrações.
+
+## Serviços externos
+
+O navegador interno exibe dados públicos do GitHub pela API, sujeito a limites de acesso. LinkedIn e Instagram abrem nos respectivos sites para recursos que exigem autenticação. O Mail usa o aplicativo de e-mail do visitante para enviar mensagens. O terminal executa comandos locais do portfólio.
 
 ## Autor
 
