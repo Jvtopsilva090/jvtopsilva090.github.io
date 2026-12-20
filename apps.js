@@ -60,8 +60,8 @@ function dial(date){
 const zones=[['Goiânia','America/Sao_Paulo'],['Lisboa','Europe/Lisbon'],['Nova York','America/New_York'],['Londres','Europe/London'],['Tóquio','Asia/Tokyo']];
 function zoneDate(zone){try{return new Date(new Date().toLocaleString('en-US',{timeZone:zone}))}catch{return new Date()}}
 function clockView(w){
- const sw=w.data.mode==='stopwatch';
- return '<div class="app-content"><div class="tabs"><button data-mode="world" data-clock class="'+(!sw?'selected':'')+'">Relógio mundial</button><button data-mode="stopwatch" data-clock class="'+(sw?'selected':'')+'">Cronômetro</button></div>'+(sw?'<div class="stopwatch" id="stopwatchValue">00:00.00</div><div class="actions" style="justify-content:center"><button class="action" data-stop="toggle">'+(w.data.started?'Pausar':'Iniciar')+'</button><button class="action secondary" data-stop="lap">Volta</button><button class="action secondary" data-stop="reset">Zerar</button></div><div id="laps"></div>':'<div class="world-grid">'+zones.map(([n,t])=>'<div class="world-item">'+dial(zoneDate(t))+'<b>'+n+'</b><small data-zone="'+t+'"></small></div>').join('')+'</div>')+'</div>';
+ const sw=w.data.mode==='stopwatch',digital=w.data.mode==='digital';
+ return '<div class="app-content"><div class="tabs"><button data-mode="world" class="'+(!sw&&!digital?'selected':'')+'">Analógico</button><button data-mode="digital" class="'+(digital?'selected':'')+'">Digital</button><button data-mode="stopwatch" class="'+(sw?'selected':'')+'">Cronômetro</button></div>'+(sw?'<div class="stopwatch" id="stopwatchValue">00:00.00</div><div class="actions" style="justify-content:center"><button class="action" data-stop="toggle">'+(w.data.started?'Pausar':'Iniciar')+'</button><button class="action secondary" data-stop="lap">Volta</button><button class="action secondary" data-stop="reset">Zerar</button></div><div id="laps"></div>':'<div class="world-grid">'+zones.map(([n,t])=>'<div class="world-item">'+(digital?'<strong class="digital-face" data-zone="'+t+'"></strong>':dial(zoneDate(t)))+'<b>'+n+'</b>'+(digital?'':'<small data-zone="'+t+'"></small>')+'</div>').join('')+'</div>')+'</div>';
 }
 function elapsed(w){return (w.data.elapsed||0)+(w.data.started?Date.now()-w.data.started:0)}
 function formatStop(ms){let n=Math.max(0,Math.floor(ms/10));return String(Math.floor(n/6000)).padStart(2,'0')+':'+String(Math.floor(n/100)%60).padStart(2,'0')+'.'+String(n%100).padStart(2,'0')}
@@ -74,7 +74,7 @@ function calendarView(w){
 }
 function updateClocks(d=new Date()){
  document.querySelectorAll('#widgetClock').forEach(el=>{if(!el.firstChild)el.innerHTML=dial(d);updateDial(el,d)});
- document.querySelectorAll('.world-item').forEach(el=>{const t=el.querySelector('[data-zone]');if(!t)return;const zd=zoneDate(t.dataset.zone);updateDial(el,zd);t.textContent=zd.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+ document.querySelectorAll('.world-item').forEach(el=>{const t=el.querySelector('[data-zone]');if(!t)return;const zd=zoneDate(t.dataset.zone);updateDial(el,zd);t.textContent=zd.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',...(t.classList.contains('digital-face')?{second:'2-digit'}:{})})});
  const sw=$('stopwatchValue');if(sw&&wins.has('clock'))sw.textContent=formatStop(elapsed(wins.get('clock')));
  const laps=$('laps');if(laps&&wins.has('clock'))laps.innerHTML=(wins.get('clock').data.laps||[]).map((v,i)=>'<p>Volta '+(i+1)+' · '+formatStop(v)+'</p>').join('');
 }
@@ -148,6 +148,7 @@ function calcKey(k,w){
  else{let s=d.fresh||d.display==='Erro'?'0':(d.display||'0');d.fresh=false;if(k==='.') {if(!s.includes('.'))s+='.'}else s=s==='0'?k:s+k;d.display=s.slice(0,16)}
  $('calcDisplay').textContent=w.data.display||'0';save();
 }
+function readNote(){try{return localStorage.getItem('jv-desktop-note')||''}catch{return ''}}
 function assistantView(w){return '<div class="app-content"><h1>Assistente JV</h1><p>Guia local do portfólio.</p><div class="chat-log">'+(w.data.chat||[{who:'JV',text:'Olá! Pergunte sobre projetos, formação ou contato.'}]).map(m=>'<div class="card"><b>'+escapeHTML(m.who)+'</b><p>'+escapeHTML(m.text)+'</p></div>').join('')+'</div><form id="assistantForm" class="terminal-form"><input class="field" required placeholder="Sua pergunta"><button class="action">Enviar</button></form></div>'}
 
 function codeView(w){
@@ -205,7 +206,7 @@ function bindApp(id,w){
  if(id==='github'||id==='browser')loadGitHub(id,w);
  if(id==='code')loadCode(w);
  if(id==='terminal')$('terminalForm').onsubmit=e=>{e.preventDefault();const input=$('terminalInput');terminalCommand(input.value,w);$('terminalInput')?.focus()};
- if(id==='notes')$('noteText').oninput=e=>{w.data.text=e.target.value;save()};
+ if(id==='notes')$('noteText').oninput=e=>{w.data.text=e.target.value;try{localStorage.setItem('jv-desktop-note',w.data.text)}catch{}save()};
  if(id==='browser'&&$('browserAddress'))$('browserAddress').onkeydown=e=>{if(e.key==='Enter')browserGo()};
  if(id==='mail'&&w.page==='compose')$('mailForm').onsubmit=e=>{
   e.preventDefault();const [to,subject,body]=[...e.target.querySelectorAll('input,textarea')].map(x=>x.value);
