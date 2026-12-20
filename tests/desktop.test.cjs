@@ -2,7 +2,7 @@ const vm=require('vm'),fs=require('fs'),assert=require('assert');
 const store=new Map(),elements=new Map();
 const doc={addEventListener(){},getElementById(id){if(!elements.has(id))elements.set(id,{textContent:''});return elements.get(id)}};
 const ctx={document:doc,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},Date,Intl,Map,TextDecoder,Uint8Array,console};
-vm.createContext(ctx);for(const f of ['desktop.js','apps.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
+vm.createContext(ctx);for(const f of ['desktop.js','jv-apps.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 for(const id of run('Object.keys(apps)')){
  const html=run("renderApp("+JSON.stringify(id)+",{page:defaultPage("+JSON.stringify(id)+"),data:{},history:[],hi:0})");

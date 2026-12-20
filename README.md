@@ -22,7 +22,7 @@ Execute `python3 -m http.server 8000` e abra `http://localhost:8000`.
 
 ## Personalização
 
-`index.html` define a área de trabalho. `desktop.css` contém os estilos. `desktop.js` gerencia janelas e preferências. `apps.js` contém os aplicativos, dados do perfil e currículo.
+`index.html` define a área de trabalho. `desktop.css` contém os estilos. `desktop.js` gerencia janelas e preferências. `jv-apps.js` contém os aplicativos, dados do perfil e currículo.
 
 A foto usa temporariamente o avatar público do GitHub. Para substituí-la, adicione a foto ao repositório e altere a função `portrait` em `desktop.js`. Certificados e capturas reais dos projetos podem ser adicionados quando disponíveis. As miniaturas atuais são ilustrações.
 
