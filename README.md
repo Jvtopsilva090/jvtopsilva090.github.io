@@ -86,3 +86,13 @@ A revisão e as próximas tarefas estão em RELATORIO_REVISAO.md.
 - Música com player do YouTube acionado por clique, histórico de versões e calculadora com teclado.
 - Perfil com idade calculada em 9 de janeiro e GitHub público integrado.
 - Revisão semanal do código de referência e do perfil, com testes antes da publicação.
+
+## JV Music
+
+O aplicativo usa o player incorporado oficial do YouTube. A biblioteca local inclui uma seleção inicial, favoritos, fila e volume. É possível colar links do YouTube Music para salvar vídeos na biblioteca.
+
+A busca online por nome utiliza a YouTube Data API v3. Em **Música → Busca online**, informe uma chave de API com restrição de referenciador para o domínio do portfólio e restrição à YouTube Data API. A chave permanece na memória da sessão. Sem chave, a busca filtra a biblioteca local e oferece um link para pesquisar no YouTube Music.
+
+A reprodução depende da disponibilidade e das regras do YouTube, inclusive eventuais anúncios do serviço. O portfólio não insere anúncios próprios.
+
+Verificações locais: `node tests/music.test.cjs` e `node tests/desktop.test.cjs`.

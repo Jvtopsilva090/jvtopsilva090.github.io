@@ -125,7 +125,14 @@ function playCastleBuild(lock,onReady){
  function draw(t){
   if(cancelled)return;
   if(!start)start=t;
-  const p=Math.min(1,(t-start)/5000);
+  const elapsed=Math.min(1,(t-start)/7200);
+  // Pausas curtas entre fundação, paredes, torres e acabamento.
+  const stages=[[0,0],[.22,.24],[.26,.24],[.49,.50],[.53,.50],[.75,.76],[.79,.76],[1,1]];
+  let p=1;
+  for(let i=1;i<stages.length;i++){
+   const [t1,p1]=stages[i],[t0,p0]=stages[i-1];
+   if(elapsed<=t1){p=p0+(p1-p0)*(elapsed-t0)/(t1-t0);break}
+  }
   renderCastleCode(p);
   if(t-last>=32||p===1){
    last=t;

@@ -1,0 +1,60 @@
+/* JV Music */
+.window:has(.jm-app){width:min(1000px,calc(100% - 24px));height:min(660px,calc(100% - 16px))}
+.jm-app{min-height:100%;display:flex;flex-direction:column;color:#f5f1f7;background:linear-gradient(145deg,rgba(40,26,43,.86),rgba(20,22,35,.81));font-size:14px}
+.jm-app button{color:inherit}
+.jm-head{display:flex;gap:16px;align-items:center;padding:16px 20px 10px;flex-wrap:wrap}
+.jm-brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:21px;letter-spacing:-.06em}
+.jm-brand svg,.jm-search svg,.jm-icon svg{width:20px;height:20px}
+.jm-brand svg{color:#ff6984}
+.jm-search{display:flex;align-items:center;gap:8px;flex:1;min-width:min(230px,100%);padding:7px 11px;border:1px solid #ffffff30;border-radius:22px;background:#ffffff0d}
+.jm-search input{flex:1;min-width:0;background:transparent;border:0;color:inherit;outline:none}
+.jm-search input::placeholder{color:#d1c7d4}
+.jm-search button{font-size:12px;font-weight:650;padding:5px 8px;border-radius:14px;background:#ffffff14}
+.jm-nav{display:flex;gap:5px;padding:0 20px 12px;border-bottom:1px solid #ffffff20;overflow-x:auto}
+.jm-nav button{white-space:nowrap;padding:7px 13px;border-radius:20px;color:#d2c8d6;background:#ffffff0c;font-weight:600}
+.jm-nav button.selected{background:#f4e8f1;color:#271b2c}
+.jm-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,28%);gap:18px;padding:18px 20px 22px;align-items:start;flex:1}
+.jm-content h2,.jm-content h3{margin:10px 0;letter-spacing:-.04em}
+.jm-content p{color:#d0c5d3;line-height:1.5;margin:7px 0}
+.jm-hero{border:1px solid #ffb0c135;border-radius:20px;padding:22px;background:radial-gradient(ellipse at 90% 10%,#b33c63a8,transparent 56%),linear-gradient(125deg,#54263f,#35203f 70%,#24223b)}
+.jm-hero span{font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.18em;color:#ffc2cf}
+.jm-hero h2{font-size:clamp(25px,4vw,40px);line-height:1.05;margin:8px 0}
+.jm-hero .action{margin-top:8px;background:#ff8298;color:#321323}
+.jm-tracks{display:grid;gap:6px}
+.jm-track{display:flex;align-items:center;gap:4px;border:1px solid transparent;border-radius:12px;background:#ffffff09;padding:4px}
+.jm-track:hover,.jm-track.current{background:#ffffff14;border-color:#ffffff20}
+.jm-track-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-align:left;padding:3px}
+.jm-track-main img{width:58px;height:42px;object-fit:cover;border-radius:7px;background:#3e2c43}
+.jm-track-main span,.jm-now-title{display:grid;gap:3px;min-width:0}
+.jm-track-main b,.jm-now-title b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jm-track-main small,.jm-now-title small{color:#c7baca;font-size:12px}
+.jm-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;flex:none;color:#e5dbe8}
+.jm-icon:hover,.jm-icon.active{background:#ff86a326;color:#ff9db0}
+.jm-icon.active svg{stroke-width:2.6}
+.jm-icon.primary{width:43px;height:43px;background:#f7e7ee;color:#302034}
+.jm-now{padding:11px;border:1px solid #ffffff27;border-radius:17px;background:#ffffff0b;min-width:0}
+.jm-stage{height:200px;width:100%;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 35% 20%,#914360,#33243e 65%);display:grid;place-items:center}
+.jm-stage iframe{display:block;width:100%;height:200px;border:0}
+.jm-placeholder{display:grid;place-items:center;gap:6px;text-align:center;color:#f4c2d1;font-size:12px}
+.jm-placeholder svg{width:43px;height:43px}
+.jm-now-title{margin:11px 0}
+.jm-progress input,.jm-volume input{width:100%;accent-color:#ff819b}
+.jm-progress div{display:flex;justify-content:space-between;color:#cfbfce;font:11px ui-monospace,monospace}
+.jm-controls{display:flex;justify-content:space-between;align-items:center;gap:2px;margin:9px 0}
+.jm-volume{display:flex;align-items:center;gap:8px;font-size:11px;color:#d0c5d3}
+.jm-volume input{min-width:0}
+.jm-now #jmStatus,.jm-now a{font-size:11px}
+.jm-now a,.jm-app a{color:#ffadbf}
+.jm-empty{padding:16px;border:1px dashed #ffffff30;border-radius:12px}
+#jmKeyForm{display:grid;gap:8px;max-width:440px}
+#jmKeyForm label{display:grid;gap:5px}
+#jmKeyForm input{color:#fff;background:#ffffff10}
+#jmKeyForm button{justify-self:start}
+.jm-app :focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
+@media(max-width:720px){
+ .window:has(.jm-app){width:calc(100% - 8px);height:calc(100% - 8px)}
+ .jm-head{padding:12px;gap:9px}.jm-nav{padding:0 12px 10px}
+ .jm-content{grid-template-columns:1fr;padding:12px;gap:12px}
+ .jm-now{order:-1}.jm-stage,.jm-stage iframe{height:200px}
+ .jm-hero{padding:15px}
+}
