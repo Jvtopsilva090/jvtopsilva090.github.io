@@ -32,7 +32,7 @@ const apps={
 const icon=id=>'<span class="app-icon ic-'+id+'">'+svg(id)+'</span>';
 const portrait=(size='')=>'<span class="portrait '+size+'"><img src="assets/joao-vitor-portrait-v2.webp?v=3.4.0" alt="" onerror="this.remove()"></span>';
 const stateKey='jv-desktop-v2';
-let prefs={theme:'light',wall:'city',brightness:100,volume:35,clockStyle:'analog',menuSeconds:false,portrait:'focused',wallMotion:'animated'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
+let prefs={theme:'light',wall:'cidade-neon',brightness:100,volume:35,clockStyle:'analog',menuSeconds:false,portrait:'focused',wallMotion:'animated'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
 function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null')}catch{return null}}
 function save(){
  if(restoring)return;
@@ -191,7 +191,7 @@ function renderControl(){
 function startBoot(replay=false){
  clearTimeout(bootTimer);stopCastleBuild();pauseWallpaperMotion();
  $('boot').hidden=true;
- const lock=$('lock');lock.hidden=false;$('desktop').inert=true;
+ const lock=$('lock');lock.hidden=false;$('desktop').inert=true;syncWallpaperMotion();
  lock.classList.remove('constructing','castle-ready','building-pixels');
  renderCastleCode(0);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){

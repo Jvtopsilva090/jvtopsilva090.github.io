@@ -27,7 +27,7 @@ function ghShell(id,p){
 async function ghGet(path){
  const url=ghApi+path,now=Date.now(),cached=ghRequests.get(url);
  if(cached&&now-cached.at<180000)return cached.promise;
- const promise=fetch(url,{headers:{Accept:'application/vnd.github+json'}}).then(r=>{
+ const promise=fetch(url,{headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(15000)}).then(r=>{
   if(!r.ok){const e=new Error(r.status===403||r.status===429?'Limite de consultas do GitHub atingido. Tente novamente mais tarde.':'GitHub respondeu com erro '+r.status+'.');e.status=r.status;throw e}
   return r.json();
  }).catch(e=>{ghRequests.delete(url);throw e});
@@ -57,8 +57,10 @@ function ghMarkdown(text){
  if(list)out+='</ul>';if(code)out+='</code></pre>';return out;
 }
 function ghRepoCard(r,id){
+ const topics=(r.topics||[]).slice(0,4).map(t=>'<span class="gh-topic">'+escapeHTML(t)+'</span>').join('');
+
  const name=escapeHTML(r.name);
- return '<article class="gh-repo-card"><div class="gh-repo-title">'+ghLink(id,'repo:'+r.name,name,'gh-text-link')+'<span class="gh-pill">'+(r.private?'Privado':'Público')+'</span></div><p>'+escapeHTML(r.description||'Sem descrição disponível.')+'</p><div class="gh-repo-meta"><span><i></i>'+escapeHTML(r.language||'Sem linguagem')+'</span><span>☆ '+(r.stargazers_count||0)+'</span><span>⑂ '+(r.forks_count||0)+'</span></div></article>';
+ return '<article class="gh-repo-card" data-name="'+name+'" data-language="'+escapeHTML(r.language||'')+'" data-stars="'+(r.stargazers_count||0)+'" data-updated="'+(Date.parse(r.updated_at)||0)+'"><div class="gh-repo-title">'+ghLink(id,'repo:'+r.name,name,'gh-text-link')+'<span class="gh-pill">'+(r.private?'Privado':'Público')+'</span></div><p>'+escapeHTML(r.description||'Sem descrição disponível.')+'</p><div class="gh-repo-meta"><span><i></i>'+escapeHTML(r.language||'Sem linguagem')+'</span><span>☆ '+(r.stargazers_count||0)+'</span><span>⑂ '+(r.forks_count||0)+'</span><span>◷ '+escapeHTML(new Date(r.updated_at).toLocaleDateString('pt-BR'))+'</span></div><div class="gh-topics">'+topics+'</div></article>';
 }
 async function ghRepos(){
  const pages=[];
@@ -68,10 +70,21 @@ async function ghRepos(){
 function ghRepoList(repos,id){return repos.length?repos.map(r=>ghRepoCard(r,id)).join(''):'<p>Nenhum repositório encontrado.</p>'}
 function ghProfile(data,repos,readme,id){
  const featured=[...repos].sort((a,b)=>(b.stargazers_count-a.stargazers_count)||String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,4);
- return '<div class="gh-profile"><aside class="gh-profile-side">'+portrait('gh-avatar')+'<h1>João Vitor Ferreira da Silva</h1><p class="gh-login">'+escapeHTML(data.login||ghUser)+'</p><p>Desenvolvedor Backend & Mobile</p>'+ghLink(id,'gh-repos','Explorar repositórios','gh-button gh-wide')+'<p class="gh-profile-detail">⌖ Goiânia, GO</p><p class="gh-profile-detail">◎ '+(data.followers||0)+' seguidores · '+(data.following||0)+' seguindo</p></aside><div class="gh-profile-main"><article class="gh-readme"><div class="gh-readme-label">'+escapeHTML(ghUser)+' / README.md</div>'+(readme?ghMarkdown(readme):'<h2>Olá, sou João Vitor 👋</h2><p>Desenvolvedor com foco em backend, aplicativos mobile e automação em Goiânia.</p><h3>Tecnologias</h3>'+tags(skills))+'</article><div class="gh-section-heading"><h2>Destaques</h2>'+ghLink(id,'gh-repos','Ver todos','gh-text-link')+'</div><div class="gh-repo-grid">'+ghRepoList(featured,id)+'</div></div></div>';
+ return '<div class="gh-profile"><aside class="gh-profile-side">'+portrait('gh-avatar')+'<h1>João Vitor Ferreira da Silva</h1><p class="gh-login">'+escapeHTML(data.login||ghUser)+'</p><p>Desenvolvedor Backend & Mobile</p>'+ghLink(id,'gh-repos','Explorar repositórios','gh-button gh-wide')+'<p class="gh-profile-detail">⌖ Goiânia, GO</p><p class="gh-profile-detail">◎ '+(data.followers||0)+' seguidores · '+(data.following||0)+' seguindo</p></aside><div class="gh-profile-main"><div class="gh-stats"><span><b>'+repos.length+'</b> repositórios</span><span><b>'+repos.reduce((n,r)=>n+(r.stargazers_count||0),0)+'</b> estrelas</span><span><b>'+repos.reduce((n,r)=>n+(r.forks_count||0),0)+'</b> forks</span></div><article class="gh-readme"><div class="gh-readme-label">'+escapeHTML(ghUser)+' / README.md</div>'+(readme?ghMarkdown(readme):'<h2>Olá, sou João Vitor 👋</h2><p>Desenvolvedor com foco em backend, aplicativos mobile e automação em Goiânia.</p><h3>Tecnologias</h3>'+tags(skills))+'</article><div class="gh-section-heading"><h2>Destaques</h2>'+ghLink(id,'gh-repos','Ver todos','gh-text-link')+'</div><div class="gh-repo-grid">'+ghRepoList(featured,id)+'</div></div></div>';
 }
 function ghRepoListView(repos,id){
- return '<div class="gh-list-head"><h2>Repositórios</h2><span class="gh-pill">'+repos.length+'</span></div><label class="gh-search-label">Buscar repositório<input class="field" id="ghFilter" placeholder="Filtrar por nome ou linguagem…"></label><div id="ghRepoList" class="gh-list">'+ghRepoList(repos,id)+'</div>';
+ const languages=[...new Set(repos.map(r=>r.language).filter(Boolean))].sort();
+ return '<div class="gh-list-head"><h2>Repositórios</h2><span class="gh-pill" id="ghResultCount">'+repos.length+'</span></div><div class="gh-filters"><label class="gh-search-label">Buscar<input class="field" id="ghFilter" placeholder="Nome, descrição ou tecnologia…"></label><label class="gh-search-label">Linguagem<select class="field" id="ghLanguage"><option value="">Todas</option>'+languages.map(l=>'<option>'+escapeHTML(l)+'</option>').join('')+'</select></label><label class="gh-search-label">Ordenar<select class="field" id="ghSort"><option value="updated">Atualização</option><option value="stars">Estrelas</option><option value="name">Nome</option></select></label></div><div id="ghRepoList" class="gh-list">'+ghRepoList(repos,id)+'</div><p id="ghNoResults" hidden>Nenhum repositório corresponde aos filtros.</p>';
+}
+function ghFilterList(panel){
+ const q=panel.querySelector('#ghFilter')?.value.toLowerCase().trim()||'',lang=panel.querySelector('#ghLanguage')?.value||'',sort=panel.querySelector('#ghSort')?.value||'updated';
+ const list=panel.querySelector('#ghRepoList');if(!list)return;
+ const cards=[...list.querySelectorAll('.gh-repo-card')];let count=0;
+ for(const card of cards){card.hidden=!card.textContent.toLowerCase().includes(q)||!!(lang&&card.dataset.language!==lang);if(!card.hidden)count++}
+ cards.sort((a,b)=>sort==='name'?a.dataset.name.localeCompare(b.dataset.name):sort==='stars'?Number(b.dataset.stars)-Number(a.dataset.stars):Number(b.dataset.updated)-Number(a.dataset.updated));
+ cards.forEach(card=>list.appendChild(card));
+ panel.querySelector('#ghResultCount').textContent=count;
+ panel.querySelector('#ghNoResults').hidden=count!==0;
 }
 function ghCrumbs(id,repo,path){
  const parts=path.split('/').filter(Boolean);let acc='';
@@ -99,7 +112,7 @@ async function loadGithubPanel(id,w){
    const base='/repos/'+ghUser+'/'+encodeURIComponent(repo);
    const info=await ghGet(base);
    const crumbs=ghCrumbs(id,repo,kind==='file'?path.split('/').slice(0,-1).join('/'):path);
-   const summary='<div class="gh-repo-summary">'+crumbs+'<div class="gh-repo-title"><h2>'+escapeHTML(info.name)+'</h2><span class="gh-pill">Público</span></div><p>'+escapeHTML(info.description||'Repositório público')+'</p><div class="gh-repo-meta"><span><i></i>'+escapeHTML(info.language||'Código')+'</span><span>☆ '+(info.stargazers_count||0)+'</span><span>⑂ '+(info.forks_count||0)+'</span></div></div>';
+   const summary='<div class="gh-repo-summary">'+crumbs+'<div class="gh-repo-title"><h2>'+escapeHTML(info.name)+'</h2><span class="gh-pill">Público</span></div><p>'+escapeHTML(info.description||'Repositório público')+'</p><div class="gh-repo-meta"><span><i></i>'+escapeHTML(info.language||'Código')+'</span><span>☆ '+(info.stargazers_count||0)+'</span><span>⑂ '+(info.forks_count||0)+'</span></div><div class="gh-topics">'+(info.topics||[]).map(t=>'<span class="gh-topic">'+escapeHTML(t)+'</span>').join('')+'</div><div class="gh-repo-actions">'+ghExternal('https://github.com/'+ghUser+'/'+ghPath(repo)+'/commits/'+encodeURIComponent(info.default_branch||'main'),'Commits')+ghExternal('https://github.com/'+ghUser+'/'+ghPath(repo)+'/releases','Releases')+ghExternal('https://github.com/'+ghUser+'/'+ghPath(repo)+'/issues','Issues')+'</div></div>';
    const contents=await ghGet(base+'/contents'+(path?'/'+ghPath(path):''));
    if(Array.isArray(contents)){
     const readme=kind==='repo'?await ghGet(base+'/readme').then(ghDecode).catch(()=>null):null;
@@ -118,7 +131,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-gh-retry]');if(b){const id=b.dataset.ghRetry,w=wins.get(id);if(w)renderWin(id)}
 });
 document.addEventListener('input',e=>{
- if(e.target.id!=='ghFilter')return;
- const q=e.target.value.toLowerCase().trim(),list=e.target.closest('.gh-panel')?.querySelector('#ghRepoList');
- if(list)for(const card of list.querySelectorAll('.gh-repo-card'))card.hidden=!card.textContent.toLowerCase().includes(q);
+ if(e.target.id==='ghFilter')ghFilterList(e.target.closest('.gh-panel'));
+});
+document.addEventListener('change',e=>{
+ if(['ghLanguage','ghSort'].includes(e.target.id))ghFilterList(e.target.closest('.gh-panel'));
 });

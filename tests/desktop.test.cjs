@@ -45,7 +45,7 @@ assert.equal(run("Object.keys(videoWalls).length"),3);
 for(const id of run("Object.keys(videoWalls)"))for(const ext of ['jpg','mp4'])assert(fs.existsSync('assets/wall-motion/'+id+'.'+ext),id+'.'+ext);
 
 assert(!run("Object.hasOwn(videoWalls,'metropole-neon')"));
-assert(run("videoWallPath('cidade-neon','mp4')").includes('v=3.9.0'));
+assert(run("videoWallPath('cidade-neon','mp4')").includes('v=4.0.0'));
 
 assert(run("wallCards()").includes('data-wall-library="animated"'));
 for(const id of ['cidade-neon','fitas-de-luz','serra-por-do-sol'])assert(run("Object.hasOwn(videoWalls,"+JSON.stringify(id)+")"));
@@ -57,3 +57,8 @@ assert.equal(elements.get('castleProgress').textContent,'100%');
 assert(run("wallCards()").includes('data-wall-library="static"'));
 assert(run("wallCards()").includes('data-wall-library="animated"'));
 assert.deepEqual(Array.from(run("Object.keys(videoWalls)")),['cidade-neon','fitas-de-luz','serra-por-do-sol']);
+assert(run("ghRepoListView([{name:'demo',language:'Java',updated_at:'2026-01-01'}],'github')").includes('ghLanguage'));
+assert(run("ghRepoCard({name:'demo',language:'Java',updated_at:'2026-01-01',topics:['backend']},'github')").includes('gh-topic'));
+assert(fs.readFileSync('desktop.css','utf8').includes('data-video-ready=true'));
+assert(!fs.readFileSync('jv-wall-videos.js','utf8').includes("getElementById('lock')?.hidden"));
+console.log('Galeria animada, vidro e filtros GitHub verificados.');

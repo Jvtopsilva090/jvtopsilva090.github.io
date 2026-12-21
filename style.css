@@ -1703,3 +1703,20 @@ img {
 .project-featured .project-icon { font-family: Orbitron, sans-serif; font-weight: 700; color: #9c83ff; }
 .project-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: auto; }
 .project-featured .project-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* Superfícies de vidro do portfólio clássico */
+.topbar,.technology-card,.project-card,.about-card,.contact-card,
+.hero-card,.hero-visual,.ai-chat-panel,.ai-chat-header,.ai-chat-form,
+.hero-tag,.section-heading span,.contact-tag {
+ -webkit-backdrop-filter:blur(24px) saturate(150%);
+ backdrop-filter:blur(24px) saturate(150%);
+}
+.topbar,.ai-chat-panel{background:rgba(17,22,39,.76)}
+.technology-card,.project-card,.about-card,.contact-card,.hero-visual{
+ background:rgba(32,36,58,.64);border-color:rgba(203,220,255,.20)
+}
+body.light-theme .topbar,body.light-theme .ai-chat-panel{background:rgba(242,246,255,.79)}
+body.light-theme .technology-card,body.light-theme .project-card,
+body.light-theme .about-card,body.light-theme .contact-card,body.light-theme .hero-visual{
+ background:rgba(240,246,255,.70);border-color:rgba(70,90,130,.20)
+}

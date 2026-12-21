@@ -1,11 +1,12 @@
 'use strict';
-// Arquivos locais, sem áudio. As prévias também servem como papel estático.
+// As prévias JPG são exibidas enquanto o vídeo carrega.
 const videoWalls={
  'cidade-neon':['Cidade neon','landscape'],
  'fitas-de-luz':['Fitas de luz','landscape'],
  'serra-por-do-sol':['Serra ao pôr do sol','landscape']
 };
-function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=3.9.0'}
+function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=4.0.0'}
+let wallPlaybackRequest=0,wallPlaybackBound=false;
 function syncVideoWall(){
  const video=document.getElementById('wallVideo'),poster=document.getElementById('wallPoster'),back=document.getElementById('videoBackdrop');
  if(!video||!poster||!back)return false;
@@ -13,9 +14,19 @@ function syncVideoWall(){
  const enabled=!!entry,portrait=enabled&&entry[1]==='portrait';
  root.dataset.videoWall=enabled?(portrait?'portrait':'landscape'):'none';
  back.hidden=!portrait;
- poster.hidden=!enabled;
- const playing=enabled&&prefs.wallMotion==='animated'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.getElementById('lock')?.hidden&&!document.hidden;
- video.hidden=!playing;poster.hidden=!enabled||playing;
+ const playing=enabled&&prefs.wallMotion==='animated'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
+ const request=++wallPlaybackRequest;
+ const showPoster=()=>{root.dataset.videoReady='false';video.hidden=true;poster.hidden=!enabled};
+ const showVideo=()=>{if(playing&&request===wallPlaybackRequest){root.dataset.videoReady='true';video.hidden=false;poster.hidden=true}};
+ if(!wallPlaybackBound){
+  wallPlaybackBound=true;
+  video.addEventListener('playing',()=>{
+   if(Object.hasOwn(videoWalls,prefs.wall)&&prefs.wallMotion==='animated'&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    root.dataset.videoReady='true';video.hidden=false;poster.hidden=true;
+   }
+  });
+  video.addEventListener('error',()=>{root.dataset.videoReady='false';video.hidden=true;poster.hidden=!Object.hasOwn(videoWalls,prefs.wall)});
+ }
  if(enabled){
   const jpg=videoWallPath(prefs.wall,'jpg');
   if(poster.getAttribute('src')!==jpg)poster.src=jpg;
@@ -23,13 +34,16 @@ function syncVideoWall(){
  }
  if(playing){
   const src=videoWallPath(prefs.wall,'mp4');
-  if(video.getAttribute('src')!==src){video.src=src;video.load()}
-  video.muted=true;
+  video.muted=true;video.defaultMuted=true;video.playsInline=true;
+  if(video.getAttribute('src')!==src){showPoster();video.src=src;video.load()}
+  // Keep the element rendered during playback so desktop browsers can decode it.
+  video.hidden=false;
   const attempt=video.play();
-  if(attempt?.catch)attempt.catch(()=>{if(video.getAttribute('src')===src){video.hidden=true;poster.hidden=false}});
+  if(attempt?.then)attempt.then(showVideo).catch(()=>{if(request===wallPlaybackRequest)showPoster()});
+  else if(video.readyState>=2)showVideo();
  }else{
-  video.pause();
-  if(video.hasAttribute('src')){video.removeAttribute('src');video.load()}
+  video.pause();showPoster();
+  if(!enabled&&video.hasAttribute('src')){video.removeAttribute('src');video.load()}
  }
  return enabled;
 }

@@ -85,7 +85,7 @@ function playCastleBuild(lock,onReady){
  const img=new Image();img.src='assets/castle-dawn.webp';
  const pixel=document.createElement('canvas'),pixelCtx=pixel.getContext('2d');
  function cleanup(){
-  cancelled=true;cancelAnimationFrame(frame);lock.classList.remove('building-pixels');
+  cancelled=true;cancelAnimationFrame(frame);canvas.style.opacity='';lock.classList.remove('building-pixels');
   ctx.clearRect(0,0,canvas.width,canvas.height);
  }
  castleCleanup=cleanup;
@@ -101,6 +101,7 @@ function playCastleBuild(lock,onReady){
   if(cancelled)return;
   if(!start)start=t;
   const p=Math.min(1,(t-start)/8400);
+  canvas.style.opacity=document.documentElement.dataset.videoReady==='true'?String(1-Math.max(0,(p-.8)/.2)):'1';
   renderCastleCode(p);
   if(t-last>=40||p===1){
    last=t;
@@ -130,7 +131,9 @@ function playCastleBuild(lock,onReady){
 function stopCastleBuild(){
  if(castleCleanup){castleCleanup();castleCleanup=null}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){document.getElementById('wallVideo')?.pause();pauseWallpaperMotion()}else if(document.getElementById('lock')?.hidden)syncWallpaperMotion()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){document.getElementById('wallVideo')?.pause();pauseWallpaperMotion()}else syncWallpaperMotion()});
 window.addEventListener('resize',()=>{
- if(document.getElementById('lock')?.hidden&&prefs.wallMotion==='animated')syncWallpaperMotion();
+ if(prefs.wallMotion==='animated')syncWallpaperMotion();
 });
+
+if(typeof matchMedia==='function')matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncWallpaperMotion);

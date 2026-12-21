@@ -1,0 +1,7 @@
+body{
+ background:radial-gradient(ellipse at 15% 0%,#344c79 0%,transparent 50%),
+ radial-gradient(ellipse at 90% 55%,#382b67 0%,transparent 55%),#101828!important;
+}
+.card,textarea{background:rgba(26,40,65,.70)!important;border-color:rgba(193,219,255,.25)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+.card{box-shadow:0 14px 36px #080e2440}

@@ -513,3 +513,57 @@ body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
  .castle-greeting{top:57%}
 }
 @media(prefers-reduced-motion:reduce){.constructing .code-cursor{display:none;animation:none}}
+
+/* Vidro para as superfícies do JV Desktop */
+:root {
+ --glass:rgba(235,243,255,.73);--bar:rgba(219,232,250,.66);
+ --side:rgba(207,223,246,.60);--card:rgba(244,249,255,.49);
+ --line:rgba(78,109,151,.23);--shadow:0 24px 65px rgba(12,27,55,.30);
+ --glass-blur:blur(26px) saturate(155%);
+}
+:root[data-theme=dark] {
+ --glass:rgba(26,34,52,.76);--bar:rgba(32,42,63,.70);
+ --side:rgba(26,37,58,.66);--card:rgba(224,236,255,.09);
+ --line:rgba(211,228,255,.19);
+}
+.window,.popover,.search-box,.dock,.menubar,.widget,.toast,
+.titlebar,.browser-bar,.finder-path,.control-tile,.file-card,.project-card,
+.profile-hero,.tabs button,.wall-card,.motion-options,.wall-library-tabs,
+.terminal-widget,.castle-code,.castle-lock #unlock {
+ -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+.window,.popover,.search-box {
+ background:var(--glass);border-color:rgba(210,230,255,.48);
+ box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.titlebar,.browser-bar,.finder-path{background:var(--bar)}
+.control-tile,.file-card,.project-card,.wall-card{background-color:var(--card)}
+/* Durante a entrada, o vídeo selecionado continua atrás da construção. */
+:root[data-video-ready=true][data-motion=animated] .castle-lock{background:transparent}
+:root[data-video-ready=true][data-motion=animated] .castle-lock:before{background:none}
+:root[data-video-ready=true] .wall-video{opacity:1}
+:root[data-video-ready=false] .wall-video{opacity:0}
+.wall-video{z-index:0}
+.wall-poster{z-index:0}
+.wallpaper,.video-backdrop{z-index:-1}
+.shade,#wallFX{pointer-events:none}
+@supports not (backdrop-filter:blur(1px)) {
+ .window,.popover,.search-box{background:var(--glass)}
+}
+/* GitHub */
+.gh-app{background:transparent}
+.gh-panel{background:var(--glass)}
+.gh-readme,.gh-repo-card,.gh-files,.gh-events article,.gh-repo-summary,.gh-error{
+ background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+}
+.gh-tabs{background:var(--bar)}
+.gh-stats,.gh-topics,.gh-repo-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.gh-stats{margin-bottom:14px}
+.gh-stats span,.gh-topic{border:1px solid var(--gh-border);border-radius:18px;padding:4px 9px;font-size:11px;color:var(--gh-muted);background:var(--gh-soft)}
+.gh-stats b{color:var(--gh-text)}
+.gh-topics{margin-top:9px}
+.gh-topic{color:var(--gh-link)}
+.gh-repo-actions{margin-top:12px}
+.gh-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.gh-filters .field{min-width:0;color:var(--gh-text);background:var(--gh-bg)}
+@media(max-width:620px){.gh-filters{grid-template-columns:1fr 1fr}.gh-filters label:first-child{grid-column:1/-1}}
