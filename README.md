@@ -45,3 +45,11 @@ O GitHub integrado usa a API pública para mostrar perfil, repositórios, ativid
 ## Contato e currículo
 
 O formulário envia dados ao FormSubmit. O proprietário precisa ativá-lo pelo e-mail de confirmação recebido no primeiro envio. A opção de aplicativo de e-mail funciona como alternativa. Nenhum envio real é executado pelos testes. O PDF público omite telefone. Os QR Codes apontam apenas para as redes sociais. O avatar é a imagem pública do GitHub.
+
+## Aparência e dispositivos
+
+Em Ajustes ou na Central de controle, escolha entre Goiânia, Aurora, Noturno e Pôr do sol. O formato do relógio é aplicado também ao widget da área de trabalho. O calendário inclui o aniversário de João Vitor em 9 de janeiro, anualmente.
+
+A galeria permite escolher o enquadramento da foto original. O enquadramento aproximado é o padrão e pode ser desativado na galeria. As preferências são locais ao navegador.
+
+Os banners são ilustrações dos projetos. Para regenerá-los, execute `node scripts/build_banners.cjs`. A interface adapta a navegação e as janelas para telas menores e respeita a preferência de movimento reduzido.

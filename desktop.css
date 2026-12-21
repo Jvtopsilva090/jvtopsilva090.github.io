@@ -189,3 +189,88 @@
 .control-heading{display:grid;gap:2px;margin-bottom:12px}.control-heading b{font-size:17px}.control-heading small,.control-tile span{color:var(--muted);font-size:11px}
 .control-tile svg{width:22px;height:22px;color:var(--accent);margin-bottom:3px}
 .control-tile{min-height:82px;background:var(--card);border-radius:15px}
+
+/* Papéis de parede e preferências */
+:root{--wall:url('assets/goiania-evening.webp')}
+:root[data-wall=city]{--wall:url('assets/goiania-evening.webp')}
+:root[data-wall=aurora]{--wall:url('assets/wall-aurora.svg')}
+:root[data-wall=midnight]{--wall:url('assets/wall-midnight.svg')}
+:root[data-wall=sunset]{--wall:url('assets/wall-sunset.svg')}
+.wallpaper{background-color:#17223a;background-image:var(--wall);background-position:center;background-size:cover;background-repeat:no-repeat;transition:filter .25s}
+.wall-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.wall-card{display:grid;gap:4px;text-align:left;min-width:0;padding:5px 5px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.wall-card b,.wall-card small{padding:0 4px}
+.wall-card b{font-size:13px}.wall-card small{font-size:10px;color:var(--muted)}
+.wall-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wall-thumb{display:block;aspect-ratio:16/9;border-radius:8px;background-size:cover;background-position:center;background-color:#26334b}
+.wall-thumb[data-preview=city]{background-image:url('assets/goiania-evening.webp')}
+.wall-thumb[data-preview=aurora]{background-image:url('assets/wall-aurora.svg')}
+.wall-thumb[data-preview=midnight]{background-image:url('assets/wall-midnight.svg')}
+.wall-thumb[data-preview=sunset]{background-image:url('assets/wall-sunset.svg')}
+.control-panel{max-height:calc(100dvh - 52px);overflow:auto}
+.control-panel .wall-cards{gap:6px}
+.control-panel .wall-card small{display:none}
+.widget-digital{font:600 clamp(19px,2.5vw,29px) ui-monospace,monospace;letter-spacing:-.07em;color:#26364e}
+.calendar-grid{margin:14px 0;gap:5px}
+.calendar-grid .weekday{font-size:11px;color:var(--muted);padding:8px 0}
+.calendar-grid button{min-height:44px;border-radius:11px;border:1px solid var(--line);display:grid;place-content:center;gap:1px;font-size:14px}
+.calendar-grid button:hover,.calendar-grid button.chosen{background:var(--hover);border-color:var(--accent)}
+.calendar-grid button.today{background:var(--accent);color:white}
+.calendar-grid button.birthday{border-color:#d39449;background:#e5a74c28;color:var(--ink)}
+.calendar-grid button small{font-size:15px;line-height:1}
+.calendar-event{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #d3944966;border-radius:12px;background:#e5a74c20}
+.calendar-event>span{font-size:26px}.calendar-event div{display:grid;gap:3px}
+.calendar-event small,.calendar-empty{color:var(--muted);font-size:12px}
+.mini-grid .birthday{background:#e5a74c80;border-radius:50%}
+.banner-art{height:auto;aspect-ratio:25/9;display:block;margin:0 0 12px;background:#253651;border-radius:10px}
+.banner-art img{display:block;width:100%;height:100%;object-fit:cover}
+.portrait img{object-position:50% 42%}
+:root[data-portrait=focused] .portrait img{transform:scale(1.18);transform-origin:50% 36%;filter:brightness(1.07) contrast(1.03)}
+.photo-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mobile-menu{display:none}
+@media(max-width:900px){
+ .menubar .menus button{padding:5px 3px;font-size:11px}
+ .statusbar{gap:1px}.statusbar button{min-width:25px;padding:3px}
+}
+@media(max-width:700px){
+ .menubar{height:44px;padding:0 max(8px,env(safe-area-inset-left));gap:5px}
+ .menus{display:none}.mobile-menu{display:block;font-size:18px;min-width:32px;min-height:34px}
+ .workspace{inset:44px 0 calc(66px + env(safe-area-inset-bottom))}
+ .statusbar button{height:32px;min-width:28px}
+ .statusbar #networkButton,.statusbar #quickGithub{display:none}
+ .statusbar #dateButton{font-size:10px;padding:4px}
+ .menu-panel,.control-panel{top:48px}
+ .window{left:4px!important;top:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;resize:none;border-radius:13px}
+ .widgets,.desktop-files{display:none}
+ .finder-layout{display:flex;flex-direction:column}
+ .sidebar{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;flex:none;padding:5px}
+ .sidebar small{display:none}.sidebar button{white-space:nowrap;width:auto;min-height:34px}
+ .dock{bottom:calc(5px + env(safe-area-inset-bottom));max-width:calc(100% - 10px);overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:5px}
+ .dock button{flex:none}.dock button:before{display:none}
+ .content,.app-content{padding:12px}
+ .profile-hero{flex-wrap:wrap}
+ .banner-art{aspect-ratio:25/9}
+ .calendar-grid{gap:3px}.calendar-grid button{min-height:36px}
+ .search-overlay{top:44px}
+}
+@media(max-width:380px){
+ .menubar #activeApp{display:none}
+ .statusbar button{min-width:26px}
+ .wall-cards{gap:6px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .workspace{bottom:48px}
+ .dock{bottom:2px;padding:3px 6px}
+ .dock .app-icon{width:30px;height:30px}
+ .widgets,.desktop-files{display:none}
+}
+.github-widget{padding:13px 16px;display:grid;gap:3px;background:#263b5eaa}
+.github-widget small{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#e0eaff}
+.github-widget b{font-size:17px;letter-spacing:-.04em}
+.github-widget em{font-size:11px;font-style:normal;color:#e0eaff}
+.photo-choice{display:grid;gap:6px;padding:7px;border:1px solid var(--line);border-radius:12px;text-align:left;font-size:12px}
+.photo-choice img{width:95px;height:95px;object-fit:cover;border-radius:8px}
+:root[data-portrait=original] .photo-choice[data-portrait=original],:root[data-portrait=focused] .photo-choice[data-portrait=focused]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:900px){.github-widget{display:none}}
+
+.photo-choice[data-portrait=focused] img{transform:none;object-position:50% 36%;filter:brightness(1.07) contrast(1.03)}

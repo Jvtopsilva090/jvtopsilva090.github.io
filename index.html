@@ -7,12 +7,12 @@
 <meta name="description" content="Portfólio interativo de João Vitor Ferreira da Silva, desenvolvedor backend e mobile.">
 <link rel="icon" type="image/svg+xml" href="assets/jv-icon.svg">
 <title>JV Desktop · João Vitor Ferreira da Silva</title>
-<link rel="stylesheet" href="desktop.css?v=3.2.0">
-<script defer src="desktop.js?v=3.2.0"></script>
-<script defer src="jv-apps.js?v=3.2.0"></script>
-<script defer src="jv-github.js?v=3.2.0"></script>
-<script defer src="jv-guide.js?v=3.2.0"></script>
-<script defer src="jv-polish.js?v=3.2.0"></script>
+<link rel="stylesheet" href="desktop.css?v=3.3.0">
+<script defer src="desktop.js?v=3.3.0"></script>
+<script defer src="jv-apps.js?v=3.3.0"></script>
+<script defer src="jv-github.js?v=3.3.0"></script>
+<script defer src="jv-guide.js?v=3.3.0"></script>
+<script defer src="jv-polish.js?v=3.3.0"></script>
 </head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
@@ -22,19 +22,21 @@
  <svg class="boot-lines" viewBox="0 0 640 160" aria-hidden="true"><path d="M4 146H636 M23 146V105H65V146 M79 146V83H117V146 M131 146V98H165V146 M181 146V52H223V146 M196 52V24H208V52 M240 146V74H285V146 M301 146V98H333V146 M349 146V56H392V146 M365 56V29H378V56 M409 146V88H449V146 M466 146V105H501V146 M520 146V73H560V146 M576 146V97H610V146"/></svg>
  <div class="boot-progress"><i></i></div><p id="bootStatus">Iniciando ambiente</p></div>
 </div>
-<section id="lock" class="lock" hidden><div><p id="lockDate"></p><strong id="lockTime"></strong></div><button id="unlock"><span class="portrait big"><img src="assets/joao-vitor-profile.webp?v=3.2.0" alt=""></span><b>João Vitor</b><small>Desbloquear área de trabalho →</small><span class="lock-hint">Pressione Enter para continuar</span></button></section>
+<section id="lock" class="lock" hidden><div><p id="lockDate"></p><strong id="lockTime"></strong></div><button id="unlock"><span class="portrait big"><img src="assets/joao-vitor-profile.webp?v=3.3.0" alt=""></span><b>João Vitor</b><small>Desbloquear área de trabalho →</small><span class="lock-hint">Pressione Enter para continuar</span></button></section>
 <div id="desktop" class="desktop">
  <header class="menubar">
   <button id="brand" class="brand" aria-label="Menu JV">JV<span>.</span></button><b id="activeApp">Finder</b>
+  <button id="mobileMenu" class="mobile-menu" aria-label="Menu de navegação">☰</button>
   <nav class="menus" aria-label="Menus"><button data-menu="file">Arquivo</button><button data-menu="edit">Editar</button><button data-menu="view">Visualizar</button><button data-menu="go">Ir</button><button data-menu="window">Janela</button><button data-menu="help">Ajuda</button></nav>
   <div class="statusbar"><button id="quickGithub" title="GitHub" aria-label="Abrir GitHub"></button><button id="networkButton" title="Rede" aria-label="Estado da rede"></button><button id="themeButton" title="Alternar tema" aria-label="Alternar tema"></button><button id="noticeButton" title="Notificações" aria-label="Notificações"></button><button id="spotlightButton" title="Buscar (Ctrl K)" aria-label="Buscar"></button><button id="controlButton" title="Central de controle" aria-label="Central de controle"></button><button id="dateButton" title="Calendário"></button></div>
  </header>
  <div id="menuPanel" class="popover menu-panel" hidden></div>
  <aside class="widgets">
-  <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"><img src="assets/joao-vitor-profile.webp?v=3.2.0" alt=""></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
+  <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"><img src="assets/joao-vitor-profile.webp?v=3.3.0" alt=""></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
   <button class="widget clock-widget" data-open="clock" aria-label="Abrir relógio"><span id="widgetClock"></span></button>
   <button class="widget calendar-widget" data-open="calendar"><small id="widgetMonth"></small><div id="miniCalendar"></div></button>
-  <button class="widget location" data-open="contact"><small>LOCALIZAÇÃO</small><b>Goiânia</b><em>Goiás · Brasil</em></button>
+  <button class="widget github-widget" data-open="github"><small>GITHUB</small><b>@Jvtopsilva090</b><em id="desktopGitStats">Ver perfil e repositórios</em></button>
+  <button class="widget location" data-open="clock"><small>LOCALIZAÇÃO</small><b>Goiânia</b><em>Goiás · Brasil</em></button>
  </aside>
  <aside class="desktop-files" aria-label="Arquivos na área de trabalho">
   <button data-open="finder" data-page="about"><span data-icon="finder"></span><small>Sobre mim</small></button>

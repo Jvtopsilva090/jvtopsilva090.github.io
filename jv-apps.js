@@ -20,12 +20,13 @@ const nav=(id,page,label)=>'<button class="action secondary" data-nav="'+id+'" d
 const external=(url,label)=>'<a class="action" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
 const tags=arr=>'<div class="tags">'+arr.map(t=>'<span class="tag">'+escapeHTML(t)+'</span>').join('')+'</div>';
 const eyebrow=t=>'<span class="eyebrow">'+t+'</span>';
-function projectArt(name,stack,index=0){
- const colors=['violet','blue','amber','teal'];
- return '<div class="project-art '+colors[index%4]+'" aria-label="Ilustração da interface do projeto"><div class="art-window"><div class="art-bar"><i></i><i></i><i></i><span>'+escapeHTML(name)+'</span></div><div class="art-body"><div class="art-side"><b>JV</b><i></i><i></i><i></i></div><div class="art-main"><strong>'+escapeHTML(name)+'</strong><div class="art-tiles"><i></i><i></i><i></i></div><div class="art-lines"><i></i><i></i><i></i></div></div></div></div></div>';
+const bannerIds={'jv-simulados':'jv-simulados','CalculadoraCPL':'calculadora-cpl','ProjetoCRUDFACUL':'projeto-crud','TechStore':'techstore'};
+function projectArt(name,stack,index=0,repo=''){
+ const id=bannerIds[repo];
+ return id?'<div class="project-art banner-art"><img src="assets/banner-'+id+'.svg" alt="Banner ilustrativo de '+escapeHTML(name)+'" loading="lazy"></div>':'';
 }
 function projectCards(only){
- return projects.filter(p=>!only||p[3]===only).map(([name,desc,stack,repo],i)=>'<article class="project-card">'+projectArt(name,stack,i)+eyebrow('Projeto')+'<h2>'+name+'</h2><p>'+desc+'</p>'+tags(stack.split(' · '))+'<div class="actions">'+button('Ver no navegador interno','browser','repo:'+repo)+external(ghURL.replace(ghUser,ghUser)+'/'+repo,'Código')+(repo==='jv-simulados'?external(ghURL+'/'+repo+'/releases/latest','Releases'):'')+'</div></article>').join('');
+ return projects.filter(p=>!only||p[3]===only).map(([name,desc,stack,repo],i)=>'<article class="project-card">'+projectArt(name,stack,i,repo)+eyebrow('Projeto')+'<h2>'+name+'</h2><p>'+desc+'</p>'+tags(stack.split(' · '))+'<div class="actions">'+button('Ver no navegador interno','browser','repo:'+repo)+external(ghURL.replace(ghUser,ghUser)+'/'+repo,'Código')+(repo==='jv-simulados'?external(ghURL+'/'+repo+'/releases/latest','Releases'):'')+'</div></article>').join('');
 }
 function sidebar(w){
  const groups=[['Favoritos',['about','education','achievements','projects','skills','documents','applications']],['Etiquetas',['featured','opensource','learning']]];
@@ -62,20 +63,25 @@ function dial(date){
 const zones=[['Goiânia','America/Sao_Paulo'],['Lisboa','Europe/Lisbon'],['Nova York','America/New_York'],['Londres','Europe/London'],['Tóquio','Asia/Tokyo']];
 function zoneDate(zone){try{return new Date(new Date().toLocaleString('en-US',{timeZone:zone}))}catch{return new Date()}}
 function clockView(w){
- const sw=w.data.mode==='stopwatch',digital=w.data.mode==='digital';
- return '<div class="app-content"><div class="tabs"><button data-mode="world" class="'+(!sw&&!digital?'selected':'')+'">Analógico</button><button data-mode="digital" class="'+(digital?'selected':'')+'">Digital</button><button data-mode="stopwatch" class="'+(sw?'selected':'')+'">Cronômetro</button></div>'+(sw?'<div class="stopwatch" id="stopwatchValue">00:00.00</div><div class="actions" style="justify-content:center"><button class="action" data-stop="toggle">'+(w.data.started?'Pausar':'Iniciar')+'</button><button class="action secondary" data-stop="lap">Volta</button><button class="action secondary" data-stop="reset">Zerar</button></div><div id="laps"></div>':'<div class="world-grid">'+zones.map(([n,t])=>'<div class="world-item">'+(digital?'<strong class="digital-face" data-zone="'+t+'"></strong>':dial(zoneDate(t)))+'<b>'+n+'</b>'+(digital?'':'<small data-zone="'+t+'"></small>')+'</div>').join('')+'</div>')+'</div>';
+ const sw=w.data.mode==='stopwatch',digital=!sw&&prefs.clockStyle==='digital';
+ return '<div class="app-content"><h1>Relógio</h1><div class="tabs">'+[['world','Analógico'],['digital','Digital'],['stopwatch','Cronômetro']].map(([mode,label])=>'<button data-mode="'+mode+'" aria-pressed="'+(mode===(sw?'stopwatch':digital?'digital':'world'))+'" class="'+(mode===(sw?'stopwatch':digital?'digital':'world')?'selected':'')+'">'+label+'</button>').join('')+'</div>'+(sw?'<div class="stopwatch" id="stopwatchValue">00:00.00</div><div class="actions" style="justify-content:center"><button class="action" data-stop="toggle">'+(w.data.started?'Pausar':'Iniciar')+'</button><button class="action secondary" data-stop="lap">Volta</button><button class="action secondary" data-stop="reset">Zerar</button></div><div id="laps"></div>':'<div class="world-grid">'+zones.map(([n,t])=>'<div class="world-item">'+(digital?'<strong class="digital-face" data-zone="'+t+'">'+zoneDate(t).toLocaleTimeString('pt-BR')+'</strong>':dial(zoneDate(t)))+'<b>'+n+'</b>'+(digital?'':'<small data-zone="'+t+'"></small>')+'</div>').join('')+'</div><p>O formato escolhido também aparece no relógio da área de trabalho.</p>')+'</div>';
 }
 function elapsed(w){return (w.data.elapsed||0)+(w.data.started?Date.now()-w.data.started:0)}
 function formatStop(ms){let n=Math.max(0,Math.floor(ms/10));return String(Math.floor(n/6000)).padStart(2,'0')+':'+String(Math.floor(n/100)%60).padStart(2,'0')+'.'+String(n%100).padStart(2,'0')}
 function calendarView(w){
  const now=new Date(),offset=w.data.offset||0,d=new Date(now.getFullYear(),now.getMonth()+offset,1);
  const first=(d.getDay()+6)%7,days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
- let cells=['S','T','Q','Q','S','S','D'].map(x=>'<span><b>'+x+'</b></span>').join('')+'<span></span>'.repeat(first);
- for(let i=1;i<=days;i++)cells+='<span class="'+(offset===0&&i===now.getDate()?'today':'')+'">'+i+'</span>';
- return '<div class="app-content">'+eyebrow('Agenda')+'<h1>'+d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+'</h1><div class="actions"><button class="action secondary" data-month="-1">← Anterior</button><button class="action secondary" data-month="0">Hoje</button><button class="action secondary" data-month="1">Próximo →</button></div><div class="calendar-grid">'+cells+'</div></div>';
+ let cells=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>'<span class="weekday">'+x+'</span>').join('')+'<span></span>'.repeat(first);
+ for(let i=1;i<=days;i++){
+  const b=birthday(d.getMonth(),i),today=offset===0&&i===now.getDate(),selected=w.data.day===i;
+  cells+='<button data-day="'+i+'" class="'+(today?'today ':'')+(b?'birthday ':'')+(selected?'chosen':'')+'" aria-label="Dia '+i+(b?', aniversário de João Vitor':'')+'">'+i+(b?'<small>🎂</small>':'')+'</button>';
+ }
+ const event=d.getMonth()===0?'<article class="calendar-event"><span>🎂</span><div><b>Aniversário de João Vitor</b><small>9 de janeiro · Evento anual</small></div></article>':'';
+ return '<div class="app-content">'+eyebrow('Agenda')+'<h1>'+d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+'</h1><div class="actions"><button class="action secondary" data-month="-1">← Anterior</button><button class="action secondary" data-month="0">Hoje</button><button class="action secondary" data-month="1">Próximo →</button></div><div class="calendar-grid">'+cells+'</div>'+(w.data.day?'<p class="calendar-empty">Dia '+w.data.day+' · '+(birthday(d.getMonth(),w.data.day)?'Aniversário de João Vitor 🎂':'Sem eventos pessoais')+'</p>':'')+(event||'<p class="calendar-empty">Nenhum evento pessoal neste mês.</p>')+'</div>';
 }
 function updateClocks(d=new Date()){
- document.querySelectorAll('#widgetClock').forEach(el=>{if(!el.firstChild)el.innerHTML=dial(d);updateDial(el,d)});
+ document.querySelectorAll('[data-widget-digital]').forEach(el=>{el.textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+ document.querySelectorAll('#widgetClock').forEach(el=>{if(!el.firstChild)refreshWidgetClock();updateDial(el,d)});
  document.querySelectorAll('.world-item').forEach(el=>{const t=el.querySelector('[data-zone]');if(!t)return;const zd=zoneDate(t.dataset.zone);updateDial(el,zd);t.textContent=zd.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',...(t.classList.contains('digital-face')?{second:'2-digit'}:{})})});
  const sw=$('stopwatchValue');if(sw&&wins.has('clock'))sw.textContent=formatStop(elapsed(wins.get('clock')));
  const laps=$('laps');if(laps&&wins.has('clock'))laps.innerHTML=(wins.get('clock').data.laps||[]).map((v,i)=>'<p>Volta '+(i+1)+' · '+formatStop(v)+'</p>').join('');
@@ -142,7 +148,7 @@ function mailView(w){
  sent?'<h1>Enviadas</h1><div class="empty">'+((w.data.sent||[]).length?'Este navegador registrou envios ao serviço de contato.':'Nenhum envio registrado neste navegador.')+'</div>':
  '<h1>Entre em contato</h1><p>Aberto a oportunidades, projetos e colaborações.</p><article class="project-card"><h2>Mensagem direta</h2><p>Envie uma mensagem pelo formulário e informe seu e-mail para receber uma resposta.</p>'+button('Escrever mensagem','mail','compose')+'<p><a href="mailto:'+email+'">Enviar pelo aplicativo de e-mail</a></p></article>'+socialQrCards())+'</div>';
 }
-function settingsView(){return '<div class="app-content">'+eyebrow('Preferências')+'<h1>Ajustes</h1><h2>Aparência</h2><div class="actions"><button class="action" data-setting="light">Claro</button><button class="action secondary" data-setting="dark">Escuro</button></div><h2>Papel de parede</h2><div class="wall-options">'+Object.entries(walls).map(([k,n])=>'<button data-wall="'+k+'" class="'+(prefs.wall===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="control-section"><label>Brilho do fundo</label><input type="range" min="55" max="120" data-pref="brightness" value="'+prefs.brightness+'"></div><div class="control-section"><label>Volume dos avisos</label><input type="range" min="0" max="100" data-pref="volume" value="'+prefs.volume+'"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="actions"><button class="action secondary" data-action="!fullscreen">Tela cheia</button><button class="action secondary" data-action="!lock">Tela de entrada</button></div></div>'}
+function settingsView(){return '<div class="app-content">'+eyebrow('Preferências')+'<h1>Ajustes</h1><h2>Aparência</h2><div class="tabs">'+[['light','Claro'],['dark','Escuro']].map(([id,n])=>'<button data-setting="'+id+'" class="'+(prefs.theme===id?'selected':'')+'">'+n+'</button>').join('')+'</div><h2>Papel de parede</h2><p>Escolha uma paisagem para a área de trabalho.</p>'+wallCards()+'<div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" data-pref="brightness" value="'+prefs.brightness+'"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" data-pref="volume" value="'+prefs.volume+'"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="actions"><button class="action secondary" data-action="!fullscreen">Tela cheia</button><button class="action secondary" data-action="!lock">Tela de entrada</button></div></div>'}
 function calculatorView(w){
  return '<div class="app-content"><div class="calc"><div class="calc-display" id="calcDisplay">'+escapeHTML(w.data.display||'0')+'</div><div class="calc-keys">'+['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='].map(k=>'<button class="'+('÷×−+='.includes(k)?'op':'')+'" data-calc="'+k+'">'+k+'</button>').join('')+'</div></div></div>';
 }
@@ -205,7 +211,7 @@ function renderApp(id,w){
  case 'notes':return '<div class="app-content">'+eyebrow('Bloco de notas')+'<h1>Notas</h1><textarea id="noteText" class="field note-area" placeholder="Escreva suas notas aqui…">'+escapeHTML(w.data.text||'')+'</textarea><p>Salvo neste navegador.</p></div>';
  case 'launchpad':return '<div class="app-content"><h1>Aplicativos</h1>'+launchGrid()+'</div>';
  case 'code':return codeView(w);
- case 'photos':return '<div class="app-content">'+eyebrow('Galeria')+'<h1>Fotos</h1><div class="hero-card">'+portrait('large')+'<div><h2>Foto de perfil</h2><p>Retrato de perfil de João Vitor, com fundo de estúdio.</p></div></div><p>Galeria de projetos e certificados em preparação.</p></div>';
+ case 'photos':return '<div class="app-content">'+eyebrow('Galeria')+'<h1>Fotos</h1><div class="hero-card">'+portrait('large')+'<div><h2>Foto de perfil</h2><p>Foto de perfil de João Vitor. Escolha o enquadramento nas opções abaixo.</p></div></div><div class="photo-choices"><button data-portrait="original" class="photo-choice"><img src="assets/joao-vitor-profile.webp" alt=""><b>Foto original</b></button><button data-portrait="focused" class="photo-choice"><img src="assets/joao-vitor-profile.webp" alt=""><b>Enquadramento aproximado</b></button></div><p>O enquadramento ajusta a apresentação da foto original.</p></div>';
  case 'trash':return '<div class="app-content"><h1>Lixo</h1><div class="empty">Nenhum arquivo na lixeira.</div>'+button('Abrir versão clássica nos documentos','documents')+'</div>';
  case 'assistant':return assistantView(w);
  default:return '<div class="app-content"><h1>'+escapeHTML(apps[id])+'</h1></div>';
@@ -242,18 +248,22 @@ function browserGo(){
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(['original','focused'].includes(b.dataset.portrait)){setPref('portrait',b.dataset.portrait);toast('Fotos','Preferência de retrato salva neste navegador.');return}
  if(b.dataset.codeRepo){const w=wins.get('code');w.data.repo=b.dataset.codeRepo;w.data.file='';renderWin('code');save();return}
  if(b.dataset.codeFile){const w=wins.get('code');w.data.file=b.dataset.codeFile;renderWin('code');save();return}
  if(b.dataset.nav){navigate(b.dataset.nav,b.dataset.dest);return}
  if(b.dataset.history){historyMove(b.dataset.history,+b.dataset.step);return}
- if(b.dataset.mode){wins.get('clock').data.mode=b.dataset.mode;renderWin('clock');save();return}
+ if(b.dataset.mode){const w=wins.get('clock');if(!w)return;w.data.mode=b.dataset.mode;
+  if(b.dataset.mode!=='stopwatch'){setPref('clockStyle',b.dataset.mode==='digital'?'digital':'analog');refreshWidgetClock();updateClocks()}
+  renderWin('clock');save();return}
  if(b.dataset.stop){const w=wins.get('clock'),d=w.data;
   if(b.dataset.stop==='toggle'){if(d.started){d.elapsed=elapsed(w);d.started=null}else d.started=Date.now()}
   if(b.dataset.stop==='reset'){d.started=null;d.elapsed=0;d.laps=[]}
   if(b.dataset.stop==='lap'&&d.started)d.laps=[...(d.laps||[]),elapsed(w)].slice(-30);
   renderWin('clock');save();return;
  }
- if(b.dataset.month!==undefined){const w=wins.get('calendar');w.data.offset=+b.dataset.month===0?0:(w.data.offset||0)+ +b.dataset.month;renderWin('calendar');save();return}
+ if(b.dataset.day!==undefined){const w=wins.get('calendar');w.data.day=+b.dataset.day;renderWin('calendar');save();return}
+ if(b.dataset.month!==undefined){const w=wins.get('calendar');w.data.day=null;w.data.offset=+b.dataset.month===0?0:(w.data.offset||0)+ +b.dataset.month;renderWin('calendar');save();return}
  if(b.dataset.mail){navigate('mail',b.dataset.mail);return}
  if(b.dataset.setting){setPref('theme',b.dataset.setting);renderWin('settings');return}
  if(b.dataset.calc){calcKey(b.dataset.calc,wins.get('calculator'));return}

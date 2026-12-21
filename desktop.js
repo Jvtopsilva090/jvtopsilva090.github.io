@@ -32,7 +32,7 @@ const apps={
 const icon=id=>'<span class="app-icon ic-'+id+'">'+svg(id)+'</span>';
 const portrait=(size='')=>'<span class="portrait '+size+'"><img src="assets/joao-vitor-profile.webp?v=3.2.0" alt="" onerror="this.remove()"></span>';
 const stateKey='jv-desktop-v2';
-let prefs={theme:'light',wall:'city',brightness:100,volume:35},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
+let prefs={theme:'light',wall:'city',brightness:100,volume:35,clockStyle:'analog',portrait:'focused'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
 function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null')}catch{return null}}
 function save(){
  if(restoring)return;
@@ -40,7 +40,7 @@ function save(){
  try{localStorage.setItem(stateKey,JSON.stringify({layoutVersion:2,prefs,windows:list,active}))}catch{}
 }
 function applyPrefs(){
- const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=prefs.wall;r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
+ const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=Object.hasOwn(walls,prefs.wall)?prefs.wall:'city';r.dataset.portrait=prefs.portrait==='focused'?'focused':'original';r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
 }
 function setPref(key,value){prefs[key]=value;applyPrefs();save()}
 function toast(title,message){
@@ -88,7 +88,7 @@ function openWin(id,page,restore){
  const el=document.createElement('section');el.className='window';el.setAttribute('aria-label',apps[id]);
  const p=page||defaultPage(id),offset=(wins.size%5)*9;
  const area=$('workspace'),aw=area.clientWidth,ah=area.clientHeight;
- el.style.left=Math.max(5,Math.min(Math.max(5,aw-Math.min(900,aw-24)-5),(aw-Math.min(900,aw-24))/2+offset))+'px';
+ el.style.left=Math.max(5,Math.min(Math.max(5,aw-Math.min(800,aw-24)-5),(aw-Math.min(800,aw-24))/2+offset))+'px';
  el.style.top=Math.max(5,Math.min(Math.max(5,ah-Math.min(580,ah-16)-5),(ah-Math.min(580,ah-16))/2+offset))+'px';
  const w={el,page:p,scroll:restore?.scroll||0,innerScroll:restore?.innerScroll||0,data:restore?.data||{},history:restore?.history||[p],hi:restore?.hi||0};wins.set(id,w);
  el.innerHTML='<div class="titlebar"><div class="traffic"><button class="close" title="Fechar" aria-label="Fechar">×</button><button class="min" title="Minimizar" aria-label="Minimizar">−</button><button class="max" title="Maximizar" aria-label="Maximizar">+</button></div><strong>'+apps[id]+'</strong></div><div class="window-body"></div>';
@@ -116,6 +116,7 @@ function openWin(id,page,restore){
 }
 function closePanels(){for(const id of ['menuPanel','controlPanel','searchPanel'])$(id).hidden=true;document.querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 const menuItems={
+ mobile:[['Sobre mim','finder','about'],['Projetos','finder','projects'],['Currículo','documents','resume'],['Contato','mail'],['Aplicativos','launchpad'],['Ajustes','settings']],
  brand:[['Sobre este portfólio','finder','about'],['Ajustes','settings'],['Reproduzir introdução','!boot'],['Tela de entrada','!lock'],['Versão clássica','!classic']],
  file:[['Documentos','documents'],['Currículo','documents','resume'],['Fechar janela','!close']],
  edit:[['Notas','notes'],['Buscar','!search']],
@@ -141,7 +142,7 @@ function runAction(id,page){
 function showMenu(key,button){
  const p=$('menuPanel');if(!p.hidden&&p.dataset.key===key){closePanels();return}
  closePanels();p.dataset.key=key;p.innerHTML=menuItems[key].map(([label,id,page],i)=>'<button data-menu-item="'+i+'">'+svg(({'!theme':'moon','!fullscreen':'controls','!close':'trash','!search':'search','!boot':'code','!lock':'settings','!classic':'browser'}[id]||id))+'<span>'+label+'</span></button>').join('');
- p.style.left=Math.min(button.getBoundingClientRect().left,innerWidth-200)+'px';p.hidden=false;button.setAttribute('aria-expanded','true');
+ p.style.left=Math.max(5,Math.min(button.getBoundingClientRect().left,innerWidth-220))+'px';p.hidden=false;button.setAttribute('aria-expanded','true');
 }
 function showSearch(){$('controlPanel').hidden=true;$('menuPanel').hidden=true;$('searchPanel').hidden=false;$('searchInput').value='';searchResults('');$('searchInput').focus()}
 function searchResults(q){
@@ -152,10 +153,28 @@ function searchResults(q){
 function showControl(){
  const p=$('controlPanel');if(!p.hidden){closePanels();return}closePanels();p.hidden=false;renderControl();
 }
-const walls={city:'Cidade',aurora:'Aurora',midnight:'Noturno',sunset:'Pôr do sol'};
+const walls={city:'Goiânia',aurora:'Aurora',midnight:'Noturno',sunset:'Pôr do sol'};
+function wallCards(){
+ return '<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>'+(prefs.wall===id?'Selecionado':'Selecionar')+'</small></button>').join('')+'</div>';
+}
+function birthday(month,day){return month===0&&day===9}
+function refreshWidgetClock(){
+ const el=$('widgetClock');if(!el)return;
+ el.innerHTML=prefs.clockStyle==='digital'?'<strong class="widget-digital" data-widget-digital></strong>':dial(new Date());
+ el.closest('button').setAttribute('aria-label','Abrir relógio '+(prefs.clockStyle==='digital'?'digital':'analógico'));
+}
+async function loadDesktopStats(){
+ const el=$('desktopGitStats');if(!el)return;
+ try{
+  const r=await fetch('https://api.github.com/users/'+ghUser,{headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw Error('GitHub indisponível');
+  const data=await r.json();
+  el.textContent=data.public_repos+' repositórios · '+data.followers+' seguidores';
+ }catch{el.textContent='Abrir perfil no GitHub';}
+}
 function renderControl(){
  const tile=(label,detail,ic,action)=>'<button class="control-tile" data-action="'+action+'">'+svg(ic)+'<b>'+label+'</b><span>'+detail+'</span></button>';
- $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label><div class="wall-options">'+Object.entries(walls).map(([id,n])=>'<button data-wall="'+id+'" class="'+(prefs.wall===id?'selected':'')+'">'+n+'</button>').join('')+'</div></div>';
+ $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+wallCards()+'</div>';
 }
 function startBoot(replay=false){
  clearTimeout(bootTimer);$('boot').hidden=false;$('lock').hidden=true;
@@ -168,7 +187,7 @@ function updateTime(){
   month.dataset.key=d.getFullYear()+'-'+d.getMonth();month.textContent=d.toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
   const first=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7,days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
   let cells=['S','T','Q','Q','S','S','D'].map(x=>'<span>'+x+'</span>').join('')+'<span></span>'.repeat(first);
-  for(let i=1;i<=days;i++)cells+='<span class="'+(i===d.getDate()?'today':'')+'">'+i+'</span>';
+  for(let i=1;i<=days;i++)cells+='<span class="'+(i===d.getDate()?'today':birthday(d.getMonth(),i)?'birthday':'')+'" title="'+(birthday(d.getMonth(),i)?'Aniversário de João Vitor':'Dia '+i)+'">'+(birthday(d.getMonth(),i)?'🎂':i)+'</span>';
   $('miniCalendar').className='mini-grid';$('miniCalendar').innerHTML=cells;
  }
  $('dateButton').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'numeric',month:'short'}).format(d)+' · '+time;
@@ -176,7 +195,10 @@ function updateTime(){
  updateClocks(d);
 }
 function init(){
- const saved=readState();if(saved?.prefs)prefs={...prefs,...saved.prefs};applyPrefs();dock();
+ const saved=readState();if(saved?.prefs){
+  prefs={...prefs,...saved.prefs};
+  if(!saved.prefs.clockStyle&&saved.windows?.some(w=>w.id==='clock'&&w.data?.mode==='digital'))prefs.clockStyle='digital';
+ }applyPrefs();dock();
  restoring=true;
  if(saved?.windows?.length){
   for(const item of saved.windows.filter(v=>apps[v.id]).sort((a,b)=>(a.z||0)-(b.z||0))){
@@ -186,9 +208,21 @@ function init(){
   if(saved.active&&wins.has(saved.active)&&!wins.get(saved.active).el.hidden)focusWin(saved.active,false);else nextActive();
  }else if(!saved)openWin('finder','about');
  restoring=false;save();
- updateTime();setInterval(updateTime,1000);
+ refreshWidgetClock();updateTime();setInterval(updateTime,1000);
+ loadDesktopStats();
+ window.addEventListener('resize',()=>{
+  if(innerWidth<=700)return;
+  const area=$('workspace');
+  wins.forEach(w=>{
+   const el=w.el;if(el.hidden||el.classList.contains('maximized'))return;
+   const maxLeft=Math.max(4,area.clientWidth-el.offsetWidth-4),maxTop=Math.max(4,area.clientHeight-el.offsetHeight-4);
+   el.style.left=Math.max(4,Math.min(parseFloat(el.style.left)||4,maxLeft))+'px';
+   el.style.top=Math.max(4,Math.min(parseFloat(el.style.top)||4,maxTop))+'px';
+  });save();
+ });
  $('unlock').onclick=()=>{$('lock').hidden=true;$('desktop').hidden=false;toast('João Vitor','Bem-vindo ao JV Desktop. Explore os aplicativos no Dock.')};
  $('brand').onclick=()=>showMenu('brand',$('brand'));
+ $('mobileMenu').onclick=()=>showMenu('mobile',$('mobileMenu'));
  $('noticeButton').innerHTML=svg('bell');$('noticeButton').onclick=()=>openWin('notifications');
  $('spotlightButton').innerHTML=svg('search');$('controlButton').innerHTML=svg('controls');
  $('spotlightButton').onclick=showSearch;$('controlButton').onclick=showControl;$('dateButton').onclick=()=>openWin('calendar');
@@ -201,7 +235,12 @@ function init(){
   if(b.dataset.menu){showMenu(b.dataset.menu,b);return}
   if(b.dataset.menuItem!==undefined){const key=$('menuPanel').dataset.key;runAction(...menuItems[key][+b.dataset.menuItem].slice(1));return}
   if(b.dataset.action){if(b.dataset.action==='!chime')chime();else runAction(b.dataset.action);return}
-  if(b.dataset.wall){setPref('wall',b.dataset.wall);renderControl();return}
+  if(b.dataset.wall&&Object.hasOwn(walls,b.dataset.wall)){
+   setPref('wall',b.dataset.wall);
+   if(!$('controlPanel').hidden)renderControl();
+   if(wins.has('settings'))renderWin('settings');
+   return
+  }
   if(!b.closest('.popover,.menubar,.search-box'))closePanels();
  });
  document.addEventListener('input',e=>{if(e.target.dataset.pref){setPref(e.target.dataset.pref,+e.target.value)}});

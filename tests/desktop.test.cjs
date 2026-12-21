@@ -10,7 +10,8 @@ for(const id of run('Object.keys(apps)')){
 }
 for(const p of ['about','education','achievements','projects','skills','documents','applications','featured','opensource','learning','contact','help'])assert(run('finderPage('+JSON.stringify(p)+')').length>10,p);
 assert(run("resumeView()").includes('assets/Joao_Vitor_Curriculo.pdf'));
-assert(run("clockView({data:{mode:'digital'}})").includes('digital-face'));
+run("prefs.clockStyle='digital'");assert(run("clockView({data:{}})").includes('digital-face'));
+run("prefs.clockStyle='analog'");assert(run("clockView({data:{}})").includes('data-dial'));
 assert(run("clockView({data:{mode:'stopwatch'}})").includes('stopwatchValue'));
 assert.equal(run('formatStop(62340)'),'01:02.34');
 run("localStorage.setItem('jv-desktop-note','nota salva')");assert.equal(run('readNote()'),'nota salva');
@@ -29,3 +30,8 @@ assert(!run("ghMarkdown('<script>alert(1)</script>')").includes('<script>'));
 assert(run("guideReply('Quero ver o GitHub').actions[0][1]")==='github');
 assert(run("guideView({data:{}})").includes('assistantForm'));
 console.log('Aplicativos, GitHub, guia, PDF, relógio e imagens verificados.');
+
+assert(run("birthday(0,9)"));assert(!run("birthday(1,9)"));
+assert(run("wallCards()").includes('data-preview="aurora"'));
+assert(run("projectCards()").includes('banner-jv-simulados.svg'));
+for(const f of ['wall-aurora.svg','wall-midnight.svg','wall-sunset.svg','banner-jv-simulados.svg','banner-calculadora-cpl.svg','banner-projeto-crud.svg','banner-techstore.svg'])assert(fs.existsSync('assets/'+f),f);
