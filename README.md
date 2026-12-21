@@ -37,3 +37,7 @@ João Vitor Ferreira da Silva · Goiânia, Goiás
 ## Verificação
 
 Execute `node tests/desktop.test.cjs` para verificar a geração das páginas, o PDF, os modos de relógio e a persistência das notas.
+
+## GitHub e guia
+
+O GitHub integrado usa a API pública para mostrar perfil, repositórios, atividade, diretórios e prévias de arquivos de texto. As consultas estão sujeitas ao limite da API. O Assistente JV oferece respostas locais e atalhos para as seções do portfólio.

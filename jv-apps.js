@@ -92,8 +92,15 @@ const ghCache=new Map();
 function browserBar(page){
  return '<div class="browser-bar"><button data-browser-back title="Voltar">←</button><input class="field" aria-label="Endereço interno" id="browserAddress" value="'+escapeHTML(browserAddress(page))+'"><button data-browser-go>Abrir</button></div>';
 }
-function browserAddress(p){if(p==='github'||p==='profile')return 'github.com/'+ghUser;if(p.startsWith('repo:'))return 'github.com/'+ghUser+'/'+p.slice(5);if(p==='linkedin')return 'linkedin.com/in/joão-vitor-ferreira-da-silva-5593ab224';if(p==='instagram')return 'instagram.com/jv_shelby_0901';return 'jv.desktop/inicio'}
+function browserAddress(p){
+ if(['github','profile','gh-repos','gh-activity'].includes(p))return 'github.com/'+ghUser;
+ if(/^(repo|tree|file):/.test(p)){const r=ghRoute(p);return 'github.com/'+ghUser+'/'+r.repo+(r.path?'/'+r.path:'')}
+ if(p==='linkedin')return 'linkedin.com/in/joão-vitor-ferreira-da-silva-5593ab224';
+ if(p==='instagram')return 'instagram.com/jv_shelby_0901';return 'jv.desktop/inicio';
+}
 function browserPage(id,w){
+ const route=w.page==='profile'?'github':w.page;
+ if(isGhRoute(route))return (id==='browser'?browserBar(route):'')+ghShell(id,route);
  const p=(id==='linkedin'||id==='instagram')?id:(w.page==='profile'?'github':w.page);
  let body='';
  if(p==='github'){
@@ -108,6 +115,7 @@ function browserPage(id,w){
  return (id==='browser'?browserBar(w.page):'')+'<div class="app-content">'+body+'</div>';
 }
 async function loadGitHub(id,w){
+ if(isGhRoute(w.page))return loadGithubPanel(id,w);
  const target=w.el.querySelector('#ghLive');if(!target)return;
  const p=w.page==='profile'?'github':w.page;
  const endpoint=p==='github'?'https://api.github.com/users/'+ghUser:p.startsWith('repo:')?'https://api.github.com/repos/'+ghUser+'/'+encodeURIComponent(p.slice(5)):null;
@@ -149,7 +157,7 @@ function calcKey(k,w){
  $('calcDisplay').textContent=w.data.display||'0';save();
 }
 function readNote(){try{return localStorage.getItem('jv-desktop-note')||''}catch{return ''}}
-function assistantView(w){return '<div class="app-content"><h1>Assistente JV</h1><p>Guia local do portfólio.</p><div class="chat-log">'+(w.data.chat||[{who:'JV',text:'Olá! Pergunte sobre projetos, formação ou contato.'}]).map(m=>'<div class="card"><b>'+escapeHTML(m.who)+'</b><p>'+escapeHTML(m.text)+'</p></div>').join('')+'</div><form id="assistantForm" class="terminal-form"><input class="field" required placeholder="Sua pergunta"><button class="action">Enviar</button></form></div>'}
+function assistantView(w){return guideView(w)}
 
 function codeView(w){
  const repo=w.data.repo||projects[0][3];
@@ -214,23 +222,26 @@ function bindApp(id,w){
   w.data.sent=[...(w.data.sent||[]),{subject,date:Date.now()}].slice(-20);save();toast('Mail','Mensagem preparada no aplicativo de e-mail.');
  };
  if(id==='assistant')$('assistantForm').onsubmit=e=>{
-  e.preventDefault();const input=e.target.querySelector('input'),q=input.value.trim();if(!q)return;
-  const t=q.toLowerCase();let a='Posso ajudar sobre projetos, tecnologias, formação e contato.';
-  if(/projet|simulad/.test(t))a='Explore J.V. Simulados, Calculadora CPL, Projeto CRUD e TechStore no Finder.';
-  else if(/tecn|java|flutter|stack/.test(t))a=skills.join(', ');
-  else if(/forma|puc|estud/.test(t))a='Análise e Desenvolvimento de Sistemas na PUC Goiás.';
-  else if(/contat|email/.test(t))a='Contato: '+email;
-  w.data.chat=[...(w.data.chat||[{who:'JV',text:'Olá! Como posso ajudar?'}]),{who:'Você',text:q},{who:'JV',text:a}].slice(-40);renderWin('assistant');save();
+  e.preventDefault();const q=e.target.querySelector('input').value.trim();if(q)guideSend(w,q);
  };
 }
 function browserGo(){
  const input=$('browserAddress');if(!input)return;
- const s=input.value.trim().toLowerCase();
- if(s.includes('github.com')||s==='github'){const parts=s.replace(/^https?:\/\//,'').split('/');const repo=parts[2];navigate('browser',repo?'repo:'+repo.replace(/[^a-z0-9_.-]/g,''):'github')}
- else if(s.includes('linkedin'))navigate('browser','linkedin');
- else if(s.includes('instagram'))navigate('browser','instagram');
- else toast('Safari','Endereço disponível para GitHub, LinkedIn e Instagram.');
+ const s=input.value.trim();
+ if(s.toLowerCase()==='github'||s.toLowerCase()==='github.com'){navigate('browser','github');return}
+ try{
+  const url=new URL(/^https?:\/\//i.test(s)?s:'https://'+s);
+  const host=url.hostname.toLowerCase(),parts=url.pathname.split('/').filter(Boolean);
+  if(host==='github.com'||host==='www.github.com'){
+   if(parts[0]&&parts[0].toLowerCase()!==ghUser.toLowerCase()){toast('Safari','Este navegador integra os repositórios de '+ghUser+'.');return}
+   navigate('browser',parts[1]?'repo:'+parts[1].replace(/[^a-zA-Z0-9_.-]/g,''):'github');return;
+  }
+  if(host==='linkedin.com'||host.endsWith('.linkedin.com')){navigate('browser','linkedin');return}
+  if(host==='instagram.com'||host.endsWith('.instagram.com')){navigate('browser','instagram');return}
+ }catch{}
+ toast('Safari','Endereço disponível para GitHub, LinkedIn e Instagram.');
 }
+
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.codeRepo){const w=wins.get('code');w.data.repo=b.dataset.codeRepo;w.data.file='';renderWin('code');save();return}

@@ -51,7 +51,7 @@ function chime(){
  try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=740;g.gain.setValueAtTime(prefs.volume/100*.10,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.23);o.onended=()=>ctx.close()}catch{}
 }
 function dock(){
- const ids=['finder','launchpad','browser','terminal','mail','notes','calendar','code','photos','clock','calculator','settings','github','documents','linkedin','instagram','trash'];
+ const ids=['finder','launchpad','browser','terminal','assistant','mail','notes','calendar','code','photos','clock','calculator','settings','github','documents','linkedin','instagram','trash'];
  $('dock').innerHTML=ids.map(id=>'<button data-open="'+id+'" title="'+apps[id]+'" aria-label="'+apps[id]+'">'+icon(id)+'</button>').join('');
  updateDock();
 }
