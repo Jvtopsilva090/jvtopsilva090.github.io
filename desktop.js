@@ -156,8 +156,11 @@ function showControl(){
  const p=$('controlPanel');if(!p.hidden){closePanels();return}closePanels();p.hidden=false;renderControl();
 }
 const walls={northern:'Aurora polar',neon:'Cidade neon',valley:'Vale dourado',glass:'Vidro violeta',city:'Goiânia',aurora:'Aurora clássica',midnight:'Noturno',sunset:'Pôr do sol'};
+let wallLibrary='animated';
 function wallCards(){
- return '<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>'+(prefs.wall===id?'Selecionado':'Selecionar')+'</small></button>').join('')+'</div>'+videoWallCards();
+ const images='<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>'+(prefs.wall===id?'Selecionado':'Selecionar')+'</small></button>').join('')+'</div>';
+ const tabs='<div class="wall-library-tabs" aria-label="Galeria de papéis de parede">'+[['animated','Papéis animados'],['images','Imagens']].map(([id,label])=>'<button data-wall-library="'+id+'" aria-pressed="'+(wallLibrary===id)+'" class="'+(wallLibrary===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
+ return tabs+'<div '+(wallLibrary==='animated'?'':'hidden')+'>'+videoWallCards()+'</div><div '+(wallLibrary==='images'?'':'hidden')+'>'+images+'</div>';
 }
 function motionOptions(){
  return '<div class="motion-options" aria-label="Movimento do papel de parede">'+[['static','Estático'],['animated','Animado']].map(([id,label])=>'<button data-motion="'+id+'" aria-pressed="'+(prefs.wallMotion===id)+'" class="'+(prefs.wallMotion===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
@@ -191,10 +194,11 @@ function startBoot(replay=false){
  $('boot').hidden=true;
  const lock=$('lock');lock.hidden=false;$('desktop').inert=true;
  lock.classList.remove('constructing','castle-ready','building-pixels');
+ renderCastleCode(0);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   void lock.offsetWidth;lock.classList.add('constructing');
-  playCastleBuild(lock,()=>{lock.classList.remove('constructing');lock.classList.add('castle-ready')});
- }else lock.classList.add('castle-ready');
+  playCastleBuild(lock,()=>{renderCastleCode(1);lock.classList.remove('constructing');lock.classList.add('castle-ready')});
+ }else{renderCastleCode(1);lock.classList.add('castle-ready')}
  $('unlock').focus({preventScroll:true});
 }
 function unlockDesktop(){
@@ -222,7 +226,8 @@ function updateTime(){
 function init(){
  const saved=readState();if(saved?.prefs){
   prefs={...prefs,...saved.prefs};
-  if(prefs.wall==='metropole-neon')prefs.wall='cidade-futurista';
+  if(prefs.wall==='metropole-neon')prefs.wall='cidade-neon';
+  if(!Object.hasOwn(walls,prefs.wall)&&!Object.hasOwn(videoWalls,prefs.wall))prefs.wall='city';
   if(!saved.prefs.clockStyle&&saved.windows?.some(w=>w.id==='clock'&&w.data?.mode==='digital'))prefs.clockStyle='digital';
  }applyPrefs();syncWallpaperMotion();dock();
  restoring=true;
@@ -260,6 +265,12 @@ function init(){
   if(b.dataset.open){openWin(b.dataset.open,b.dataset.page);return}
   if(b.dataset.menu){showMenu(b.dataset.menu,b);return}
   if(b.dataset.menuItem!==undefined){const key=$('menuPanel').dataset.key;runAction(...menuItems[key][+b.dataset.menuItem].slice(1));return}
+  if(['animated','images'].includes(b.dataset.wallLibrary)){
+   wallLibrary=b.dataset.wallLibrary;
+   if(!$('controlPanel').hidden)renderControl();
+   if(wins.has('settings'))renderWin('settings');
+   return
+  }
   if(b.dataset.clockStyle&&['analog','digital'].includes(b.dataset.clockStyle)){setPref('clockStyle',b.dataset.clockStyle);refreshWidgetClock();updateClocks();if(wins.has('clock'))renderWin('clock');renderControl();return}
   if(b.dataset.action){if(b.dataset.action==='!chime')chime();else runAction(b.dataset.action);return}
   if(['static','animated'].includes(b.dataset.motion)){
@@ -269,6 +280,7 @@ function init(){
    return
   }
   if(b.dataset.wall&&(Object.hasOwn(walls,b.dataset.wall)||Object.hasOwn(videoWalls,b.dataset.wall))){
+   if(Object.hasOwn(videoWalls,b.dataset.wall))prefs.wallMotion='animated';
    setPref('wall',b.dataset.wall);
    if(!$('controlPanel').hidden)renderControl();
    if(wins.has('settings'))renderWin('settings');

@@ -13,7 +13,7 @@ Portfólio interativo de João Vitor Ferreira da Silva, publicado no GitHub Page
 - Currículo PDF gerado com as informações públicas do portfólio
 - Temas claro e escuro, papéis de parede e central de controle
 - Preferências, janelas e notas mantidas no armazenamento local do navegador
-- Introdução e desbloqueio na primeira visita, com restauração das janelas nas recargas
+- Introdução e desbloqueio a cada recarga, com restauração das janelas nas recargas
 - Versão anterior em classic.html
 
 ## Executar localmente
@@ -68,10 +68,12 @@ A galeria de Ajustes e a Central de controle oferecem oito paisagens e alternân
 
 `wallpaper-guide.html` reúne as quatro imagens novas e prompts individuais para gerar vídeos em loop no Gemini. Os efeitos locais não dependem desses vídeos. `jv-visuals.js` contém a animação do castelo e dos fundos.
 
-## Vídeos e terminal fixo
+## Papéis animados e terminal
 
-A galeria video-wallpapers.html permite assistir e baixar os 11 fundos enviados. Em Ajustes ou na Central de controle, abra Vídeos enviados e escolha um fundo. O modo Estático usa a imagem de prévia e o modo Animado reproduz o vídeo sem áudio. Vídeos verticais usam fundo desfocado nas laterais. A reprodução pausa na tela de entrada e quando a aba fica oculta. A preferência de movimento reduzido usa a prévia estática.
+Em Ajustes ou na Central de controle, abra a aba Papéis animados para escolher entre 13 vídeos. A aba Imagens reúne os fundos ilustrados. O modo Estático usa a prévia e o modo Animado reproduz o vídeo sem áudio. Vídeos verticais usam fundo desfocado nas laterais. A reprodução pausa na tela de entrada e quando a aba fica oculta. A preferência de movimento reduzido usa a prévia estática.
 
-O relógio da área de trabalho mostra hora e data. A Central de controle permite escolher o formato analógico ou digital e mostrar segundos na barra superior. O terminal da entrada é decorativo. O atalho na área de trabalho abre o terminal interativo.
+O terminal da tela de entrada digita código ilustrativo em sincronia com a construção pixelada do castelo. O atalho na área de trabalho abre o terminal interativo. A Central de controle permite escolher o formato do relógio e mostrar segundos na barra superior.
 
-Para adicionar vídeos, coloque o MP4 e a imagem JPG em assets/wall-motion e registre o nome e a orientação em jv-wall-videos.js.
+Para adicionar vídeos, coloque o MP4 sem áudio e a prévia JPG em assets/wall-motion e registre o nome e a orientação em jv-wall-videos.js. Preserve a resolução original e confira a semelhança visual com os fundos existentes.
+
+A revisão e as próximas tarefas estão em RELATORIO_REVISAO.md.

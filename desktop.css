@@ -494,3 +494,22 @@ body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
 }
 @media(max-width:380px){.statusbar .status-tools button{width:24px;min-width:24px}.menubar .brand{padding:4px}}
 @media(prefers-reduced-motion:reduce){.castle-code{display:block}}
+
+/* Escrita do código durante a construção */
+.castle-code pre,.castle-code pre:last-child{white-space:pre-wrap;overflow-wrap:anywhere;min-height:14em}
+.castle-code code{font:inherit;color:#e0f3f5}
+.castle-code .code-keyword{color:#bca3ff}
+.castle-code .code-string{color:#a7e9b0}
+.terminal-caption #castleProgress{margin-left:auto;font-variant-numeric:tabular-nums;color:#a8d9e0}
+.code-cursor{display:none;width:2px;height:1em;vertical-align:-.12em;background:#a2f1e7}
+.constructing .code-cursor{display:inline-block;animation:cursor-blink .8s steps(2,end) infinite}
+@keyframes cursor-blink{50%{opacity:0}}
+.wall-library-tabs{display:flex;gap:5px;padding:4px;margin:10px 0;background:var(--hover);border-radius:11px}
+.wall-library-tabs button{flex:1;padding:8px 6px;border-radius:8px;color:var(--muted);font-size:13px;font-weight:600}
+.wall-library-tabs button.selected{background:var(--glass);color:var(--ink);box-shadow:0 1px 5px #17264030}
+@media(max-width:700px){
+ .castle-code pre,.castle-code pre:last-child{font-size:10px;line-height:1.35;min-height:12em}
+ .castle-time{top:35%}
+ .castle-greeting{top:57%}
+}
+@media(prefers-reduced-motion:reduce){.constructing .code-cursor{display:none;animation:none}}

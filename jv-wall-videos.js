@@ -10,13 +10,16 @@ const videoWalls={
  'aurora-lago':['Aurora no lago','landscape'],
  'fitas-violetas':['Fitas violetas','landscape'],
  'vale-amanhecer':['Vale ao amanhecer','landscape'],
- 'cidade-futurista':['Cidade futurista','landscape']
+ 'cidade-futurista':['Cidade futurista','landscape'],
+ 'cidade-neon':['Cidade neon','landscape'],
+ 'fitas-de-luz':['Fitas de luz','landscape'],
+ 'serra-por-do-sol':['Serra ao pôr do sol','landscape']
 };
-function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=3.7.0'}
+function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=3.8.0'}
 function syncVideoWall(){
  const video=document.getElementById('wallVideo'),poster=document.getElementById('wallPoster'),back=document.getElementById('videoBackdrop');
  if(!video||!poster||!back)return false;
- const entry=videoWalls[prefs.wall],root=document.documentElement;
+ const entry=Object.hasOwn(videoWalls,prefs.wall)?videoWalls[prefs.wall]:null,root=document.documentElement;
  const enabled=!!entry,portrait=enabled&&entry[1]==='portrait';
  root.dataset.videoWall=enabled?(portrait?'portrait':'landscape'):'none';
  back.hidden=!portrait;
@@ -41,5 +44,5 @@ function syncVideoWall(){
  return enabled;
 }
 function videoWallCards(){
- return '<details class="video-wall-group" '+(Object.hasOwn(videoWalls,prefs.wall)?'open':'')+'><summary>Papéis animados · '+Object.keys(videoWalls).length+' fundos</summary><div class="wall-cards">'+Object.entries(videoWalls).map(([id,[name,shape]])=>'<button class="wall-card video-wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><img src="'+videoWallPath(id,'jpg')+'" alt="" loading="lazy"><b>'+name+'</b><small>'+(shape==='portrait'?'Vertical':'Horizontal')+'</small></button>').join('')+'</div></details>';
+ return '<div class="wall-cards video-wall-cards">'+Object.entries(videoWalls).map(([id,[name,shape]])=>'<button class="wall-card video-wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><img src="'+videoWallPath(id,'jpg')+'" alt="" loading="lazy"><b>'+name+'</b><small>'+(shape==='portrait'?'Vertical':'Horizontal')+'</small></button>').join('')+'</div>';
 }

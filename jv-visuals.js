@@ -62,6 +62,19 @@ function coverImage(ctx,img,w,h){
  const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
  ctx.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih);
 }
+// Código ilustrativo exibido em sincronia com a construção visual.
+const castleSource='public class CastleScene {\n  void build() {\n    var scene = new Scene();\n    scene.setSky("dawn");\n    scene.buildWalls();\n    scene.addTowers();\n    scene.render();\n  }\n}';
+let castleCharCount=-1;
+function renderCastleCode(progress){
+ const el=document.getElementById('castleCodeText'),label=document.getElementById('castleProgress');
+ if(!el||!label)return;
+ const p=Math.max(0,Math.min(1,progress)),n=Math.floor(castleSource.length*p);
+ label.textContent=Math.round(p*100)+'%';
+ if(n===castleCharCount)return;
+ castleCharCount=n;
+ const tokens=castleSource.slice(0,n).split(/(\b(?:public|class|void|var|new)\b|"[^"\n]*"?)/g);
+ el.innerHTML=tokens.map((token,i)=>i%2?'<span class="'+(token.startsWith('"')?'code-string':'code-keyword')+'">'+escapeHTML(token)+'</span>':escapeHTML(token)).join('');
+}
 function playCastleBuild(lock,onReady){
  if(castleCleanup)castleCleanup();
  const canvas=document.getElementById('castleBuild');
@@ -88,6 +101,7 @@ function playCastleBuild(lock,onReady){
   if(cancelled)return;
   if(!start)start=t;
   const p=Math.min(1,(t-start)/8400);
+  renderCastleCode(p);
   if(t-last>=40||p===1){
    last=t;
    const w=canvas.width,h=canvas.height,cols=38,rows=23,tw=w/cols,th=h/rows;
