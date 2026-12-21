@@ -84,7 +84,7 @@ function playCastleBuild(lock,onReady){
  let frame=0,cancelled=false,start=0,last=0,loaded=false;
  const img=new Image(),pixel=document.createElement('canvas'),pixelCtx=pixel.getContext('2d');
  function cleanup(){
-  cancelled=true;cancelAnimationFrame(frame);canvas.style.opacity='';
+  cancelled=true;cancelAnimationFrame(frame);window.removeEventListener('resize',prepare);canvas.style.opacity='';
   lock.classList.remove('building-pixels');ctx.clearRect(0,0,canvas.width,canvas.height);
  }
  castleCleanup=cleanup;
@@ -108,17 +108,21 @@ function playCastleBuild(lock,onReady){
  }
  img.onload=()=>{if(!cancelled){loaded=true;coverImage(pixelCtx,img,pixel.width,pixel.height)}};
  img.onerror=()=>{};
- prepare();lock.classList.add('building-pixels');img.src='assets/castle-dawn.webp';
+ prepare();window.addEventListener('resize',prepare);
+ lock.classList.add('building-pixels');img.src='assets/castle-dawn.webp';
  function draw(t){
   if(cancelled)return;
   if(!start)start=t;
-  const p=Math.min(1,(t-start)/8400);
-  canvas.style.opacity=document.documentElement.dataset.videoReady==='true'?String(1-Math.max(0,(p-.8)/.2)):'1';
+  const p=Math.min(1,(t-start)/5000);
   renderCastleCode(p);
   if(t-last>=32||p===1){
    last=t;
    const w=canvas.width,h=canvas.height,cols=38,rows=23,tw=w/cols,th=h/rows;
-   ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();
+   ctx.clearRect(0,0,w,h);
+   const sky=ctx.createLinearGradient(0,0,0,h);
+   sky.addColorStop(0,'#101d32');sky.addColorStop(1,'#30465d');
+   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+   ctx.save();ctx.beginPath();
    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
     const threshold=((rows-1-row)+((col*17+row*31)%23)/23*.85)/rows;
     if(p>=threshold)ctx.rect(Math.floor(col*tw),Math.floor(row*th),Math.ceil(tw)+1,Math.ceil(th)+1);
