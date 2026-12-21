@@ -7,16 +7,17 @@
 <meta name="description" content="Portfólio interativo de João Vitor Ferreira da Silva, desenvolvedor backend e mobile.">
 <link rel="icon" type="image/svg+xml" href="assets/jv-icon.svg">
 <title>JV Desktop · João Vitor Ferreira da Silva</title>
-<link rel="stylesheet" href="desktop.css?v=3.5.0">
-<script defer src="desktop.js?v=3.5.0"></script>
-<script defer src="jv-visuals.js?v=3.5.0"></script>
-<script defer src="jv-apps.js?v=3.5.0"></script>
-<script defer src="jv-github.js?v=3.5.0"></script>
-<script defer src="jv-guide.js?v=3.5.0"></script>
-<script defer src="jv-polish.js?v=3.5.0"></script>
+<link rel="stylesheet" href="desktop.css?v=3.6.0">
+<script defer src="jv-wall-videos.js?v=3.6.0"></script>
+<script defer src="desktop.js?v=3.6.0"></script>
+<script defer src="jv-visuals.js?v=3.6.0"></script>
+<script defer src="jv-apps.js?v=3.6.0"></script>
+<script defer src="jv-github.js?v=3.6.0"></script>
+<script defer src="jv-guide.js?v=3.6.0"></script>
+<script defer src="jv-polish.js?v=3.6.0"></script>
 </head>
 <body>
-<div class="wallpaper" aria-hidden="true"></div><canvas id="wallFX" aria-hidden="true" hidden></canvas><div class="shade" aria-hidden="true"></div>
+<div class="wallpaper" aria-hidden="true"></div><div id="videoBackdrop" class="video-backdrop" aria-hidden="true" hidden></div><img id="wallPoster" class="wall-poster" alt="" aria-hidden="true" hidden><video id="wallVideo" class="wall-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video><canvas id="wallFX" aria-hidden="true" hidden></canvas><div class="shade" aria-hidden="true"></div>
 <div id="boot" class="boot" hidden>
  <button id="skipBoot">Pular →</button>
  <div class="boot-console" aria-hidden="true">[ OK ] JV Desktop kernel iniciado<br>[ OK ] Interface gráfica carregada<br>[ OK ] Finder e aplicativos disponíveis<br>[ OK ] Ambiente pronto</div><div class="boot-inner"><div class="boot-greeting" aria-hidden="true">hello</div><div class="boot-logo">JV<span>.</span></div><div class="boot-name">João Vitor Desktop</div>
@@ -25,21 +26,10 @@
 </div>
 <section id="lock" class="lock castle-lock constructing" aria-label="Tela de entrada do portfólio">
  <canvas id="castleBuild" aria-hidden="true"></canvas>
- <div class="castle-code" aria-hidden="true"><pre>public class HelloWorld {
-  public static void main(
-      String[] args) {
-    System.out.println(
-      "Hello, World!");
-  }
-}</pre><pre>const portfolio = {
-  name: "João Vitor",
-  stack: ["Java", "Flutter"],
-  city: "Goiânia"
-};
-
-async function init() {
-  await desktop.start();
-}</pre></div>
+ <div class="castle-code" aria-hidden="true"><div class="terminal-caption"><i></i><i></i><i></i><span>jv · boot</span></div><pre><span>java</span> JVDesktop.java
+<span>›</span> javac JVDesktop.java
+<span>›</span> java JVDesktop
+<span class="terminal-ok">✓</span> ambiente pronto</pre></div>
  <div class="castle-greeting" aria-hidden="true"><b>Hello, World!</b><small>Olá, mundo!</small></div>
  <div class="castle-brand"><b>JV<span>.</span></b><span>PORTFÓLIO · DESKTOP</span></div>
  <div class="castle-time"><p id="lockDate"></p><strong id="lockTime"></strong></div>
@@ -54,8 +44,9 @@ async function init() {
  </header>
  <div id="menuPanel" class="popover menu-panel" hidden></div>
  <aside class="widgets">
+  <button class="widget terminal-widget" data-open="terminal" aria-label="Abrir Terminal"><span class="terminal-caption"><i></i><i></i><i></i><span>jv · terminal</span></span><code><span>jv@desktop</span>:~$ java JVDesktop<br>✓ pronto para explorar</code></button>
   <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"><img src="assets/joao-vitor-portrait-v2.webp?v=3.5.0" alt=""></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
-  <button class="widget clock-widget" data-open="clock" aria-label="Abrir relógio"><span id="widgetClock"></span></button>
+  <button class="widget clock-widget" data-open="clock" aria-label="Abrir relógio"><span id="widgetClock"></span><span class="clock-widget-info"><b data-widget-time></b><small data-widget-date></small></span></button>
   <button class="widget calendar-widget" data-open="calendar"><small id="widgetMonth"></small><div id="miniCalendar"></div></button>
   <button class="widget github-widget" data-open="github"><small>GITHUB</small><b>@Jvtopsilva090</b><em id="desktopGitStats">Ver perfil e repositórios</em></button>
   <button class="widget location" data-open="clock"><small>LOCALIZAÇÃO</small><b>Goiânia</b><em>Goiás · Brasil</em></button>

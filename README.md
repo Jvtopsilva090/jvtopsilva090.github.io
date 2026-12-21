@@ -67,3 +67,11 @@ A foto de perfil utiliza a segunda imagem enviada pelo proprietário, com enquad
 A galeria de Ajustes e a Central de controle oferecem oito paisagens e alternância entre Estático e Animado. Os efeitos locais usam movimento suave, chuva, névoa e pontos de luz. O navegador respeita a preferência de movimento reduzido. O castelo é construído em blocos pixelados durante aproximadamente 8,4 segundos e termina com Hello, World! O visitante pode entrar a qualquer momento.
 
 `wallpaper-guide.html` reúne as quatro imagens novas e prompts individuais para gerar vídeos em loop no Gemini. Os efeitos locais não dependem desses vídeos. `jv-visuals.js` contém a animação do castelo e dos fundos.
+
+## Vídeos e terminal fixo
+
+A galeria video-wallpapers.html permite assistir e baixar os 11 fundos enviados. Em Ajustes ou na Central de controle, abra Vídeos enviados e escolha um fundo. O modo Estático usa a imagem de prévia e o modo Animado reproduz o vídeo sem áudio. Vídeos verticais usam fundo desfocado nas laterais. A reprodução pausa na tela de entrada e quando a aba fica oculta. A preferência de movimento reduzido usa a prévia estática.
+
+O relógio da área de trabalho mostra hora e data. A Central de controle permite escolher o formato analógico ou digital e mostrar segundos na barra superior. O terminal da entrada é decorativo. O atalho na área de trabalho abre o terminal interativo.
+
+Para adicionar vídeos, coloque o MP4 e a imagem JPG em assets/wall-motion e registre o nome e a orientação em jv-wall-videos.js.

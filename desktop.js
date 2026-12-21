@@ -32,7 +32,7 @@ const apps={
 const icon=id=>'<span class="app-icon ic-'+id+'">'+svg(id)+'</span>';
 const portrait=(size='')=>'<span class="portrait '+size+'"><img src="assets/joao-vitor-portrait-v2.webp?v=3.4.0" alt="" onerror="this.remove()"></span>';
 const stateKey='jv-desktop-v2';
-let prefs={theme:'light',wall:'city',brightness:100,volume:35,clockStyle:'analog',portrait:'focused',wallMotion:'animated'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
+let prefs={theme:'light',wall:'city',brightness:100,volume:35,clockStyle:'analog',menuSeconds:false,portrait:'focused',wallMotion:'animated'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
 function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null')}catch{return null}}
 function save(){
  if(restoring)return;
@@ -40,7 +40,8 @@ function save(){
  try{localStorage.setItem(stateKey,JSON.stringify({layoutVersion:2,prefs,windows:list,active}))}catch{}
 }
 function applyPrefs(){
- const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=Object.hasOwn(walls,prefs.wall)?prefs.wall:'city';r.dataset.portrait=prefs.portrait==='focused'?'focused':'original';r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
+ const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=(Object.hasOwn(walls,prefs.wall)||Object.hasOwn(videoWalls,prefs.wall))?prefs.wall:'city';r.dataset.portrait=prefs.portrait==='focused'?'focused':'original';r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
+ if(Object.hasOwn(videoWalls,prefs.wall))r.style.setProperty('--wall','url("'+videoWallPath(prefs.wall,'jpg')+'")');else r.style.removeProperty('--wall');
 }
 function setPref(key,value){prefs[key]=value;applyPrefs();if(key==='wall'||key==='wallMotion')syncWallpaperMotion();save()}
 function toast(title,message){
@@ -135,6 +136,7 @@ function runAction(id,page){
  if(id==='!search')showSearch();
  if(id==='!theme'){setPref('theme',prefs.theme==='dark'?'light':'dark');toast('Aparência','Tema alterado.')}
  if(id==='!fullscreen')fullscreen();
+ if(id==='!seconds'){setPref('menuSeconds',!prefs.menuSeconds);updateTime();renderControl();$('controlPanel').hidden=false}
  if(id==='!close'&&active)closeWin(active);
  if(id==='!min'&&active)minimizeWin(active);
  if(id==='!max'&&active){wins.get(active).el.classList.toggle('maximized');save()}
@@ -155,7 +157,7 @@ function showControl(){
 }
 const walls={northern:'Aurora polar',neon:'Cidade neon',valley:'Vale dourado',glass:'Vidro violeta',city:'Goiânia',aurora:'Aurora clássica',midnight:'Noturno',sunset:'Pôr do sol'};
 function wallCards(){
- return '<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>'+(prefs.wall===id?'Selecionado':'Selecionar')+'</small></button>').join('')+'</div>';
+ return '<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>'+(prefs.wall===id?'Selecionado':'Selecionar')+'</small></button>').join('')+'</div>'+videoWallCards();
 }
 function motionOptions(){
  return '<div class="motion-options" aria-label="Movimento do papel de parede">'+[['static','Estático'],['animated','Animado']].map(([id,label])=>'<button data-motion="'+id+'" aria-pressed="'+(prefs.wallMotion===id)+'" class="'+(prefs.wallMotion===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
@@ -175,9 +177,14 @@ async function loadDesktopStats(){
   el.textContent=data.public_repos+' repositórios · '+data.followers+' seguidores';
  }catch{el.textContent='Abrir perfil no GitHub';}
 }
+function clockControls(){
+ return '<div class="control-section"><label>Relógio</label><div class="motion-options">'+[['analog','Analógico'],['digital','Digital']].map(([id,label])=>'<button data-clock-style="'+id+'" aria-pressed="'+(prefs.clockStyle===id)+'" class="'+(prefs.clockStyle===id?'selected':'')+'">'+label+'</button>').join('')+'</div><button class="action secondary" data-action="!seconds">'+(prefs.menuSeconds?'Ocultar segundos na barra':'Mostrar segundos na barra')+'</button></div>';
+}
 function renderControl(){
+ const scroll=$('controlPanel').scrollTop;
  const tile=(label,detail,ic,action)=>'<button class="control-tile" data-action="'+action+'">'+svg(ic)+'<b>'+label+'</b><span>'+detail+'</span></button>';
- $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+motionOptions()+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a></div>';
+ $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div>'+clockControls()+'<div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+motionOptions()+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a><a class="wall-guide-link" href="video-wallpapers.html" target="_blank" rel="noopener">Galeria de vídeos ↗</a></div>';
+ $('controlPanel').scrollTop=scroll;
 }
 function startBoot(replay=false){
  clearTimeout(bootTimer);stopCastleBuild();pauseWallpaperMotion();
@@ -198,6 +205,9 @@ function unlockDesktop(){
 }
 function updateTime(){
  const d=new Date(),time=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(d);
+ document.querySelectorAll('[data-widget-time]').forEach(el=>el.textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+ document.querySelectorAll('[data-widget-date]').forEach(el=>el.textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}));
+ const menuTime=prefs.menuSeconds?d.toLocaleTimeString('pt-BR'):time;
  const month=$('widgetMonth');if(month&&month.dataset.key!==d.getFullYear()+'-'+d.getMonth()){
   month.dataset.key=d.getFullYear()+'-'+d.getMonth();month.textContent=d.toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
   const first=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7,days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
@@ -205,7 +215,7 @@ function updateTime(){
   for(let i=1;i<=days;i++)cells+='<span class="'+(i===d.getDate()?'today':birthday(d.getMonth(),i)?'birthday':'')+'" title="'+(birthday(d.getMonth(),i)?'Aniversário de João Vitor':'Dia '+i)+'">'+(birthday(d.getMonth(),i)?'🎂':i)+'</span>';
   $('miniCalendar').className='mini-grid';$('miniCalendar').innerHTML=cells;
  }
- $('dateButton').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'numeric',month:'short'}).format(d)+' · '+time;
+ $('dateButton').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'numeric',month:'short'}).format(d)+' · '+menuTime;
  $('lockTime').textContent=time;$('lockDate').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(d);
  updateClocks(d);
 }
@@ -249,6 +259,7 @@ function init(){
   if(b.dataset.open){openWin(b.dataset.open,b.dataset.page);return}
   if(b.dataset.menu){showMenu(b.dataset.menu,b);return}
   if(b.dataset.menuItem!==undefined){const key=$('menuPanel').dataset.key;runAction(...menuItems[key][+b.dataset.menuItem].slice(1));return}
+  if(b.dataset.clockStyle&&['analog','digital'].includes(b.dataset.clockStyle)){setPref('clockStyle',b.dataset.clockStyle);refreshWidgetClock();updateClocks();if(wins.has('clock'))renderWin('clock');renderControl();return}
   if(b.dataset.action){if(b.dataset.action==='!chime')chime();else runAction(b.dataset.action);return}
   if(['static','animated'].includes(b.dataset.motion)){
    setPref('wallMotion',b.dataset.motion);
@@ -256,7 +267,7 @@ function init(){
    if(wins.has('settings'))renderWin('settings');
    return
   }
-  if(b.dataset.wall&&Object.hasOwn(walls,b.dataset.wall)){
+  if(b.dataset.wall&&(Object.hasOwn(walls,b.dataset.wall)||Object.hasOwn(videoWalls,b.dataset.wall))){
    setPref('wall',b.dataset.wall);
    if(!$('controlPanel').hidden)renderControl();
    if(wins.has('settings'))renderWin('settings');
