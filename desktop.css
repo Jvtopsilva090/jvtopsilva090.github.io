@@ -141,3 +141,51 @@
 .guide-send{width:40px;border-radius:12px;background:#3979cd;color:white;font-size:18px}.guide-disclaimer{padding:3px 18px 10px}
 .action,.gh-button,.guide-actions button{transition:background .15s,transform .15s,box-shadow .15s}.action:hover{box-shadow:0 3px 9px #254b7b35;filter:brightness(1.04)}
 @media(max-width:620px){.gh-panel{padding:12px}.gh-profile{grid-template-columns:1fr;gap:12px}.gh-profile-side .portrait.gh-avatar{width:78px;float:left;margin:0 10px 8px 0}.gh-profile-side .gh-wide{clear:both}.gh-top{padding:10px 12px}.gh-tabs{padding:0 5px;gap:1px}.gh-tab{padding:9px 7px;font-size:12px}.guide-messages{padding:10px}.guide-message{max-width:94%}}
+
+/* Barra de menus, controles e navegação */
+.menubar{height:36px;padding:0 14px;gap:9px;background:#15263b9c;box-shadow:0 1px 4px #15283d25}
+.menubar .brand{font-size:18px;letter-spacing:-.1em;padding:4px 7px}
+.menubar #activeApp{font-size:13px;white-space:nowrap}
+.menus{gap:1px}.menus button{font-size:12px;padding:5px 8px}
+.statusbar{gap:3px}.statusbar button{display:grid;place-items:center;min-width:28px;height:27px;padding:4px 6px;border-radius:7px}
+.statusbar button svg{width:16px;height:16px;stroke-width:1.8}.statusbar #dateButton{display:block;padding:5px 7px;font-size:12px;font-weight:600}
+.statusbar #quickGithub svg{stroke-width:1.6}.statusbar .offline{color:#ffbd9c}
+.statusbar button:hover,.menus button:hover{background:#ffffff29}
+.workspace{top:36px}.search-overlay{top:36px}
+.menu-panel{top:40px;padding:6px;min-width:210px}.menu-panel button{padding:9px 12px}
+.control-panel{top:42px;border-radius:19px}.control-tile{border:1px solid var(--line)}
+.desktop-files button{padding:5px 7px;border-radius:10px;min-width:70px}
+.desktop-files button:hover,.desktop-files button:focus-visible{background:#dceaff38}
+.desktop-files .app-icon{width:46px;height:40px;border-radius:9px;box-shadow:inset 0 1px 1px #ffffff80,0 3px 8px #152c4655}
+.desktop-files .ic-finder,.desktop-files .ic-projects{--light:#8bd1ff;--dark:#297ed3}
+.desktop-files .ic-finder svg,.desktop-files .ic-projects svg{fill:#ffffff25;stroke:white}
+.dock{overflow:visible;gap:5px;background:#cad9ed48}
+.dock button{position:relative;transform-origin:bottom center}
+.dock button::before{content:attr(aria-label);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(4px);background:#243047e8;color:white;border:1px solid #ffffff30;white-space:nowrap;padding:5px 9px;border-radius:7px;font-size:11px;opacity:0;pointer-events:none;transition:.15s}
+.dock button:hover::before,.dock button:focus-visible::before{opacity:1;transform:translateX(-50%)}
+.dock .ic-browser{--light:#66d6ff;--dark:#2374cf}
+.dock .ic-finder{--light:#86d6ff;--dark:#3381d9}
+.dock .ic-mail{--light:#85d9ff;--dark:#2682d6}
+.dock .ic-github{--light:#444955;--dark:#171b23}
+.dock .ic-assistant{--light:#ae9bf7;--dark:#654bb6}
+.portrait img{object-position:center;image-rendering:auto}
+.profile-hero .portrait.large,.gh-profile-side .portrait.gh-avatar{background:#09090b}
+.action,.gh-button,.guide-actions button{transition:background .15s,transform .15s,box-shadow .15s}
+.action{border:1px solid #0000000d}.action:hover,.gh-button:hover,.guide-actions button:hover{box-shadow:0 3px 9px #20375a29;filter:brightness(1.04)}
+.social-qr{margin-top:20px}.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px}
+.qr-card{border:1px solid var(--line);border-radius:13px;background:var(--card);display:grid;justify-items:center;gap:5px;padding:11px;font-size:12px}
+.qr-card img{width:84px;height:84px;background:white;border-radius:5px}.qr-card a{font-size:11px}
+.contact-app .mail-compose{max-width:540px}.mail-compose label{display:grid;gap:5px;color:var(--muted);font-size:13px}
+.mail-compose .note-area{min-height:130px}.mail-compose button:disabled{opacity:.55;cursor:wait}
+#mailStatus{min-height:1.5em}
+.gh-tools{display:flex;align-items:center;gap:5px;margin-right:4px}
+.gh-tools button{width:25px;height:25px;border-radius:6px;background:#ffffff18;color:white}
+.gh-tools button:disabled{opacity:.35;cursor:default}
+.gh-repo-card{transition:border-color .15s,box-shadow .15s}.gh-repo-card:hover{border-color:#80a8d7;box-shadow:0 3px 10px #223e6017}
+.gh-profile-side .portrait.gh-avatar{border-radius:50%;overflow:hidden}
+@media(max-width:900px){.menubar{gap:4px;padding:0 7px}.menus button{padding:5px 4px}}
+@media(max-width:620px){.menubar{height:33px}.workspace{top:33px}.statusbar{gap:0}.statusbar button{min-width:23px;padding:3px}.statusbar #quickGithub{display:none}.statusbar #dateButton{font-size:10px}.dock{overflow-x:auto;overflow-y:hidden}.dock button::before{display:none}}
+.menu-panel button{display:flex;align-items:center;gap:9px}.menu-panel button svg{width:16px;height:16px;color:var(--muted)}
+.control-heading{display:grid;gap:2px;margin-bottom:12px}.control-heading b{font-size:17px}.control-heading small,.control-tile span{color:var(--muted);font-size:11px}
+.control-tile svg{width:22px;height:22px;color:var(--accent);margin-bottom:3px}
+.control-tile{min-height:82px;background:var(--card);border-radius:15px}

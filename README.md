@@ -41,3 +41,7 @@ Execute `node tests/desktop.test.cjs` para verificar a geração das páginas, o
 ## GitHub e guia
 
 O GitHub integrado usa a API pública para mostrar perfil, repositórios, atividade, diretórios e prévias de arquivos de texto. As consultas estão sujeitas ao limite da API. O Assistente JV oferece respostas locais e atalhos para as seções do portfólio.
+
+## Contato e currículo
+
+O formulário envia dados ao FormSubmit. O proprietário precisa ativá-lo pelo e-mail de confirmação recebido no primeiro envio. A opção de aplicativo de e-mail funciona como alternativa. Nenhum envio real é executado pelos testes. O PDF público omite telefone. Os QR Codes apontam apenas para as redes sociais. O avatar é a imagem pública do GitHub.

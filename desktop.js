@@ -30,7 +30,7 @@ const apps={
  finder:'Finder',launchpad:'Aplicativos',browser:'Safari',github:'GitHub',terminal:'Terminal',mail:'Mail',notes:'Notas',calendar:'Calendário',clock:'Relógio',calculator:'Calculadora',settings:'Ajustes',documents:'Documentos',award:'Certificados',photos:'Fotos',code:'Código aberto',assistant:'Assistente JV',trash:'Lixo',linkedin:'LinkedIn',instagram:'Instagram',notifications:'Notificações'
 };
 const icon=id=>'<span class="app-icon ic-'+id+'">'+svg(id)+'</span>';
-const portrait=(size='')=>'<span class="portrait '+size+'"><img src="assets/joao-vitor-profile.webp" alt="" onerror="this.remove()"></span>';
+const portrait=(size='')=>'<span class="portrait '+size+'"><img src="assets/joao-vitor-profile.webp?v=3.2.0" alt="" onerror="this.remove()"></span>';
 const stateKey='jv-desktop-v2';
 let prefs={theme:'light',wall:'city',brightness:100,volume:35},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
 function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null')}catch{return null}}
@@ -140,7 +140,7 @@ function runAction(id,page){
 }
 function showMenu(key,button){
  const p=$('menuPanel');if(!p.hidden&&p.dataset.key===key){closePanels();return}
- closePanels();p.dataset.key=key;p.innerHTML=menuItems[key].map(([label,id,page],i)=>'<button data-menu-item="'+i+'">'+label+'</button>').join('');
+ closePanels();p.dataset.key=key;p.innerHTML=menuItems[key].map(([label,id,page],i)=>'<button data-menu-item="'+i+'">'+svg(({'!theme':'moon','!fullscreen':'controls','!close':'trash','!search':'search','!boot':'code','!lock':'settings','!classic':'browser'}[id]||id))+'<span>'+label+'</span></button>').join('');
  p.style.left=Math.min(button.getBoundingClientRect().left,innerWidth-200)+'px';p.hidden=false;button.setAttribute('aria-expanded','true');
 }
 function showSearch(){$('controlPanel').hidden=true;$('menuPanel').hidden=true;$('searchPanel').hidden=false;$('searchInput').value='';searchResults('');$('searchInput').focus()}
@@ -154,7 +154,8 @@ function showControl(){
 }
 const walls={city:'Cidade',aurora:'Aurora',midnight:'Noturno',sunset:'Pôr do sol'};
 function renderControl(){
- $('controlPanel').innerHTML='<h3>Central de controle</h3><div class="control-grid"><div class="control-tile"><b>Rede</b><span>'+(navigator.onLine?'Online':'Offline')+'</span></div><button class="control-tile" data-action="!theme"><b>'+(prefs.theme==='dark'?'Tema escuro':'Tema claro')+'</b><span>Alternar tema</span></button><button class="control-tile" data-action="!fullscreen"><b>Tela cheia</b><span>Alternar</span></button><button class="control-tile" data-open="settings"><b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label><div class="wall-options">'+Object.entries(walls).map(([id,n])=>'<button data-wall="'+id+'" class="'+(prefs.wall===id?'selected':'')+'">'+n+'</button>').join('')+'</div></div>';
+ const tile=(label,detail,ic,action)=>'<button class="control-tile" data-action="'+action+'">'+svg(ic)+'<b>'+label+'</b><span>'+detail+'</span></button>';
+ $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label><div class="wall-options">'+Object.entries(walls).map(([id,n])=>'<button data-wall="'+id+'" class="'+(prefs.wall===id?'selected':'')+'">'+n+'</button>').join('')+'</div></div>';
 }
 function startBoot(replay=false){
  clearTimeout(bootTimer);$('boot').hidden=false;$('lock').hidden=true;

@@ -20,7 +20,9 @@ function ghShell(id,p){
  const route=ghRoute(p);
  const tabs=repoRoute?[['repo:'+route.repo,'Code'],['tree:'+route.repo+'/','Arquivos']]:[['github','Visão geral'],['gh-repos','Repositórios'],['gh-activity','Atividade']];
  const selected=repoRoute?(p.startsWith('repo:')?0:1):p==='gh-repos'?1:p==='gh-activity'?2:0;
- return '<div class="gh-app"><div class="gh-top"><span class="gh-mark">'+svg('github')+'</span><strong>GitHub</strong><span class="gh-public">Público</span><div class="gh-top-actions">'+ghExternal(repoRoute?ghURL+'/'+ghPath(route.repo):ghURL,'Abrir no GitHub')+'</div></div><nav class="gh-tabs" aria-label="Navegação GitHub">'+tabs.map(([page,label],i)=>ghLink(id,page,label,'gh-tab'+(i===selected?' selected':''))).join('')+'</nav><div id="ghPanel" class="gh-panel"><div class="gh-loading" role="status"><i></i> Carregando GitHub…</div></div></div>';
+ const win=wins.get(id);
+ const tools='<div class="gh-tools"><button data-history="'+id+'" data-step="-1" aria-label="Voltar" '+(!win||win.hi===0?'disabled':'')+'>←</button><button data-history="'+id+'" data-step="1" aria-label="Avançar" '+(!win||win.hi>=win.history.length-1?'disabled':'')+'>→</button></div>';
+ return '<div class="gh-app"><div class="gh-top">'+tools+'<span class="gh-mark">'+svg('github')+'</span><strong>GitHub</strong><span class="gh-public">Público</span><div class="gh-top-actions">'+ghExternal(repoRoute?ghURL+'/'+ghPath(route.repo):ghURL,'Abrir no GitHub')+'</div></div><nav class="gh-tabs" aria-label="Navegação GitHub">'+tabs.map(([page,label],i)=>ghLink(id,page,label,'gh-tab'+(i===selected?' selected':''))).join('')+'</nav><div id="ghPanel" class="gh-panel"><div class="gh-loading" role="status"><i></i> Carregando GitHub…</div></div></div>';
 }
 async function ghGet(path){
  const url=ghApi+path,now=Date.now(),cached=ghRequests.get(url);
