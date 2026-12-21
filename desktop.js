@@ -158,13 +158,12 @@ function showControl(){
 const walls={northern:'Aurora polar',neon:'Cidade neon',valley:'Vale dourado',glass:'Vidro violeta',city:'Goiânia',aurora:'Aurora clássica',midnight:'Noturno',sunset:'Pôr do sol'};
 let wallLibrary='animated';
 function wallCards(){
- const images='<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>'+(prefs.wall===id?'Selecionado':'Selecionar')+'</small></button>').join('')+'</div>';
- const tabs='<div class="wall-library-tabs" aria-label="Galeria de papéis de parede">'+[['animated','Papéis animados'],['images','Imagens']].map(([id,label])=>'<button data-wall-library="'+id+'" aria-pressed="'+(wallLibrary===id)+'" class="'+(wallLibrary===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
- return tabs+'<div '+(wallLibrary==='animated'?'':'hidden')+'>'+videoWallCards()+'</div><div '+(wallLibrary==='images'?'':'hidden')+'>'+images+'</div>';
+ const images='<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>Imagem estática</small></button>').join('')+'</div>';
+ const tabs='<div class="wall-library-tabs" aria-label="Tipo de papel de parede">'+[['static','Estáticos'],['animated','Animados']].map(([id,label])=>'<button data-wall-library="'+id+'" aria-pressed="'+(wallLibrary===id)+'" class="'+(wallLibrary===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
+ return tabs+'<div '+(wallLibrary==='animated'?'':'hidden')+'>'+videoWallCards()+'</div><div '+(wallLibrary==='static'?'':'hidden')+'>'+images+'</div>';
 }
-function motionOptions(){
- return '<div class="motion-options" aria-label="Movimento do papel de parede">'+[['static','Estático'],['animated','Animado']].map(([id,label])=>'<button data-motion="'+id+'" aria-pressed="'+(prefs.wallMotion===id)+'" class="'+(prefs.wallMotion===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
-}
+// Compatibilidade com a tela de ajustes. O tipo é escolhido na galeria.
+function motionOptions(){return ''}
 function birthday(month,day){return month===0&&day===9}
 function refreshWidgetClock(){
  const el=$('widgetClock');if(!el)return;
@@ -186,7 +185,7 @@ function clockControls(){
 function renderControl(){
  const scroll=$('controlPanel').scrollTop;
  const tile=(label,detail,ic,action)=>'<button class="control-tile" data-action="'+action+'">'+svg(ic)+'<b>'+label+'</b><span>'+detail+'</span></button>';
- $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div>'+clockControls()+'<div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+motionOptions()+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a></div>';
+ $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div>'+clockControls()+'<div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a></div>';
  $('controlPanel').scrollTop=scroll;
 }
 function startBoot(replay=false){
@@ -226,10 +225,15 @@ function updateTime(){
 function init(){
  const saved=readState();if(saved?.prefs){
   prefs={...prefs,...saved.prefs};
-  if(prefs.wall==='metropole-neon')prefs.wall='cidade-neon';
+  if(['astronauta','querubim','estatua-dourada','olho-rubro','olho-de-fogo','horizonte-de-fogo','aurora-lago','cidade-futurista','metropole-neon'].includes(prefs.wall))prefs.wall='cidade-neon';
+  if(prefs.wall==='fitas-violetas')prefs.wall='fitas-de-luz';
+  if(prefs.wall==='vale-amanhecer')prefs.wall='serra-por-do-sol';
   if(!Object.hasOwn(walls,prefs.wall)&&!Object.hasOwn(videoWalls,prefs.wall))prefs.wall='city';
   if(!saved.prefs.clockStyle&&saved.windows?.some(w=>w.id==='clock'&&w.data?.mode==='digital'))prefs.clockStyle='digital';
- }applyPrefs();syncWallpaperMotion();dock();
+ }
+ wallLibrary=Object.hasOwn(videoWalls,prefs.wall)?'animated':'static';
+ prefs.wallMotion=wallLibrary;
+ applyPrefs();syncWallpaperMotion();dock();
  restoring=true;
  if(saved?.windows?.length){
   for(const item of saved.windows.filter(v=>apps[v.id]).sort((a,b)=>(a.z||0)-(b.z||0))){
@@ -265,7 +269,7 @@ function init(){
   if(b.dataset.open){openWin(b.dataset.open,b.dataset.page);return}
   if(b.dataset.menu){showMenu(b.dataset.menu,b);return}
   if(b.dataset.menuItem!==undefined){const key=$('menuPanel').dataset.key;runAction(...menuItems[key][+b.dataset.menuItem].slice(1));return}
-  if(['animated','images'].includes(b.dataset.wallLibrary)){
+  if(['animated','static'].includes(b.dataset.wallLibrary)){
    wallLibrary=b.dataset.wallLibrary;
    if(!$('controlPanel').hidden)renderControl();
    if(wins.has('settings'))renderWin('settings');
@@ -280,7 +284,7 @@ function init(){
    return
   }
   if(b.dataset.wall&&(Object.hasOwn(walls,b.dataset.wall)||Object.hasOwn(videoWalls,b.dataset.wall))){
-   if(Object.hasOwn(videoWalls,b.dataset.wall))prefs.wallMotion='animated';
+   prefs.wallMotion=Object.hasOwn(videoWalls,b.dataset.wall)?'animated':'static';
    setPref('wall',b.dataset.wall);
    if(!$('controlPanel').hidden)renderControl();
    if(wins.has('settings'))renderWin('settings');

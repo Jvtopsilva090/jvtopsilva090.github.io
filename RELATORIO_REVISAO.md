@@ -1,6 +1,10 @@
 # Revisão do JV Desktop · 21/12/2026
 
-## Concluído nesta rodada
+## Atualização da seleção
+
+A seleção atual contém três vídeos em Animados. Os dez papéis marcados foram removidos e as imagens estáticas ficam na aba Estáticos. Preferências antigas são migradas para um fundo disponível.
+
+## Concluído na revisão anterior
 
 - Terminal da tela de entrada digita código ilustrativo em sincronia com a construção do castelo e mostra o progresso.
 - Papéis animados ficam na aba própria do seletor em Ajustes e na Central de controle. A galeria separada foi retirada.

@@ -37,15 +37,15 @@ assert(run("projectCards()").includes('icon-jv-simulados.webp'));
 for(const f of ['wall-aurora.svg','wall-midnight.svg','wall-sunset.svg','banner-jv-simulados.svg','banner-calculadora-cpl.svg','banner-projeto-crud.svg','banner-techstore.svg'])assert(fs.existsSync('assets/'+f),f);
 
 assert(run("wallCards()").includes('data-preview="northern"'));
-assert(run("motionOptions()").includes('data-motion="animated"'));
+assert.equal(run('motionOptions()'),'');
 for(const f of ['wall-northern-lights.jpg','wall-neon-city.jpg','wall-golden-valley.jpg','wall-violet-glass.jpg'])assert(fs.existsSync('assets/'+f),f);
 
-assert(run("wallCards()").includes('data-wall="astronauta"'));
-assert.equal(run("Object.keys(videoWalls).length"),13);
+assert(!run("wallCards()").includes('data-wall="astronauta"'));
+assert.equal(run("Object.keys(videoWalls).length"),3);
 for(const id of run("Object.keys(videoWalls)"))for(const ext of ['jpg','mp4'])assert(fs.existsSync('assets/wall-motion/'+id+'.'+ext),id+'.'+ext);
 
 assert(!run("Object.hasOwn(videoWalls,'metropole-neon')"));
-assert(run("videoWallPath('aurora-lago','mp4')").includes('v=3.8.0'));
+assert(run("videoWallPath('cidade-neon','mp4')").includes('v=3.9.0'));
 
 assert(run("wallCards()").includes('data-wall-library="animated"'));
 for(const id of ['cidade-neon','fitas-de-luz','serra-por-do-sol'])assert(run("Object.hasOwn(videoWalls,"+JSON.stringify(id)+")"));
@@ -53,3 +53,7 @@ run('renderCastleCode(0)');const firstCode=elements.get('castleCodeText').innerH
 run('renderCastleCode(.5)');const midCode=elements.get('castleCodeText').innerHTML;
 run('renderCastleCode(1)');assert(midCode.length>firstCode.length);assert(elements.get('castleCodeText').innerHTML.length>midCode.length);
 assert.equal(elements.get('castleProgress').textContent,'100%');
+
+assert(run("wallCards()").includes('data-wall-library="static"'));
+assert(run("wallCards()").includes('data-wall-library="animated"'));
+assert.deepEqual(Array.from(run("Object.keys(videoWalls)")),['cidade-neon','fitas-de-luz','serra-por-do-sol']);

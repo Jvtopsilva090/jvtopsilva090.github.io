@@ -70,7 +70,7 @@ A galeria de Ajustes e a Central de controle oferecem oito paisagens e alternân
 
 ## Papéis animados e terminal
 
-Em Ajustes ou na Central de controle, abra a aba Papéis animados para escolher entre 13 vídeos. A aba Imagens reúne os fundos ilustrados. O modo Estático usa a prévia e o modo Animado reproduz o vídeo sem áudio. Vídeos verticais usam fundo desfocado nas laterais. A reprodução pausa na tela de entrada e quando a aba fica oculta. A preferência de movimento reduzido usa a prévia estática.
+Em Ajustes ou na Central de controle, escolha a aba Estáticos para imagens ou Animados para os três vídeos disponíveis. A seleção define o modo automaticamente. Os vídeos são reproduzidos sem áudio e pausam na tela de entrada e quando a aba fica oculta. A preferência de movimento reduzido usa a prévia estática.
 
 O terminal da tela de entrada digita código ilustrativo em sincronia com a construção pixelada do castelo. O atalho na área de trabalho abre o terminal interativo. A Central de controle permite escolher o formato do relógio e mostrar segundos na barra superior.
 

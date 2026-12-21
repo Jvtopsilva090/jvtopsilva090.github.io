@@ -1,21 +1,11 @@
 'use strict';
 // Arquivos locais, sem áudio. As prévias também servem como papel estático.
 const videoWalls={
- 'astronauta':['Astronauta','portrait'],
- 'querubim':['Querubim','portrait'],
- 'estatua-dourada':['Estátua dourada','portrait'],
- 'olho-rubro':['Olho rubro','portrait'],
- 'olho-de-fogo':['Olho de fogo','portrait'],
- 'horizonte-de-fogo':['Horizonte de fogo','portrait'],
- 'aurora-lago':['Aurora no lago','landscape'],
- 'fitas-violetas':['Fitas violetas','landscape'],
- 'vale-amanhecer':['Vale ao amanhecer','landscape'],
- 'cidade-futurista':['Cidade futurista','landscape'],
  'cidade-neon':['Cidade neon','landscape'],
  'fitas-de-luz':['Fitas de luz','landscape'],
  'serra-por-do-sol':['Serra ao pôr do sol','landscape']
 };
-function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=3.8.0'}
+function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=3.9.0'}
 function syncVideoWall(){
  const video=document.getElementById('wallVideo'),poster=document.getElementById('wallPoster'),back=document.getElementById('videoBackdrop');
  if(!video||!poster||!back)return false;
