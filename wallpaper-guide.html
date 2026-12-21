@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papéis de parede · JV Desktop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101828;color:#eaf3ff;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.055em;margin:12px 0}h2{margin:0 0 8px}p{color:#bdcde0}a{color:#8edfe7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;margin:20px 0}.card{overflow:hidden;background:#1b2940;border:1px solid #344762;border-radius:18px}.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.body{padding:16px}textarea{width:100%;min-height:190px;resize:vertical;background:#101a2b;color:#eaf3ff;border:1px solid #405674;border-radius:10px;padding:10px;font:13px/1.5 system-ui,sans-serif}button,.download{display:inline-block;padding:9px 13px;border:0;border-radius:10px;background:#a9e8e8;color:#102737;font-weight:650;text-decoration:none;cursor:pointer}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.status{min-height:1.5em;font-size:13px}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #8edfe7;outline-offset:2px}
+</style></head><body><main>
+<a href="index.html">← Voltar ao portfólio</a><h1>Papéis de parede</h1>
+<p>Baixe uma imagem e envie-a ao gerador de vídeo do Gemini. Copie o prompt correspondente. A disponibilidade de geração de vídeo depende da sua conta.</p>
+<div id="gallery" class="grid"></div>
+<noscript>Ative o JavaScript para ver os prompts. As imagens estão na pasta assets do repositório.</noscript>
+</main>
+<script>
+const items=[
+ ['Aurora polar','wall-northern-lights.jpg','Anime a aurora em ondas suaves e lentas, com pequenas variações de brilho nas estrelas e reflexos delicados no lago. Mantenha montanhas e árvores imóveis.'],
+ ['Cidade neon','wall-neon-city.jpg','Anime a chuva fina caindo, os reflexos de neon no asfalto e uma névoa distante muito sutil. Preserve os prédios e as cores. Não adicione pessoas, carros ou letreiros.'],
+ ['Vale dourado','wall-golden-valley.jpg','Anime lentamente a névoa passando pelo vale e os raios de sol variando de intensidade de forma discreta. Preserve a posição do sol, das árvores e das montanhas.'],
+ ['Vidro violeta','wall-violet-glass.jpg','Anime as fitas de vidro com uma ondulação lenta e elegante, mantendo a transparência, a refração e os reflexos violetas e ciano. Evite deformações bruscas.']
+];
+const root=document.getElementById('gallery');
+for(const [name,file,motion] of items){
+ const prompt='Use a imagem enviada como referência exata. '+motion+' Câmera fixa, enquadramento horizontal 16:9, movimento contínuo e suave. Crie um vídeo curto em loop, com o último quadro compatível com o primeiro. Sem texto, logotipos, cortes ou mudanças de cena.';
+ const card=document.createElement('article');card.className='card';
+ const img=document.createElement('img');img.src='assets/'+file;img.alt=name;img.loading='lazy';card.append(img);
+ const body=document.createElement('div');body.className='body';const title=document.createElement('h2');title.textContent=name;body.append(title);
+ const area=document.createElement('textarea');area.readOnly=true;area.value=prompt;area.setAttribute('aria-label','Prompt de '+name);body.append(area);
+ const actions=document.createElement('div');actions.className='actions';const link=document.createElement('a');link.className='download';link.href='assets/'+file;link.download=file;link.textContent='Baixar imagem';
+ const copy=document.createElement('button');copy.textContent='Copiar prompt';const status=document.createElement('div');status.className='status';status.setAttribute('role','status');
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(prompt);status.textContent='Prompt copiado.'}catch{area.focus();area.select();status.textContent='Texto selecionado. Use Copiar.'}};
+ actions.append(link,copy);body.append(actions,status);card.append(body);root.append(card);
+}
+</script></body></html>

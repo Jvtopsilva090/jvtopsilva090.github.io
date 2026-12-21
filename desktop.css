@@ -346,3 +346,59 @@
 @keyframes greeting-fade{0%,80%{opacity:1}100%{opacity:0}}
 @media(max-width:700px){.castle-greeting{left:5%;bottom:17%}}
 @media(prefers-reduced-motion:reduce){.castle-greeting,.constructing .castle-greeting{display:none!important}}
+
+/* Paisagens e movimento da área de trabalho */
+:root[data-wall=northern]{--wall:url('assets/wall-northern-lights.jpg')}
+:root[data-wall=neon]{--wall:url('assets/wall-neon-city.jpg')}
+:root[data-wall=valley]{--wall:url('assets/wall-golden-valley.jpg')}
+:root[data-wall=glass]{--wall:url('assets/wall-violet-glass.jpg')}
+.wall-thumb[data-preview=northern]{background-image:url('assets/wall-northern-lights.jpg')}
+.wall-thumb[data-preview=neon]{background-image:url('assets/wall-neon-city.jpg')}
+.wall-thumb[data-preview=valley]{background-image:url('assets/wall-golden-valley.jpg')}
+.wall-thumb[data-preview=glass]{background-image:url('assets/wall-violet-glass.jpg')}
+.wall-thumb[data-preview=city]{background-image:url('assets/goiania-evening.webp')}
+.wall-thumb[data-preview=aurora]{background-image:url('assets/wall-aurora.svg')}
+.wall-thumb[data-preview=midnight]{background-image:url('assets/wall-midnight.svg')}
+.wall-thumb[data-preview=sunset]{background-image:url('assets/wall-sunset.svg')}
+#wallFX{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+:root[data-motion=animated] .wallpaper{animation:wall-drift 28s ease-in-out infinite alternate;will-change:transform}
+@keyframes wall-drift{from{transform:scale(1.025) translate(-.15%,0)}to{transform:scale(1.065) translate(.15%,.2%)}}
+.motion-options{display:flex;gap:5px;padding:4px;background:var(--hover);border-radius:10px;margin:8px 0}
+.motion-options button{flex:1;padding:7px 10px;border-radius:7px;font-size:12px;color:var(--muted)}
+.motion-options button.selected{background:var(--glass);color:var(--ink);box-shadow:0 1px 4px #17264030;font-weight:700}
+
+/* Construção pixelada do castelo */
+.castle-lock.constructing:before{animation:none}
+.castle-lock.building-pixels:before{opacity:0}
+#castleBuild{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;image-rendering:pixelated}
+.building-pixels #castleBuild{display:block}
+.castle-code{z-index:1}
+.constructing .castle-code{animation:code-fade-slow 9.5s ease both}
+.constructing .castle-code pre{animation:code-rise 9s linear both;line-height:1.8}
+@keyframes code-fade-slow{0%{opacity:0}12%,70%{opacity:.72}100%{opacity:0}}
+.castle-brand,.castle-time,.castle-lock #unlock{z-index:3}
+.castle-greeting{position:absolute;left:50%;top:49%;bottom:auto;transform:translate(-50%,-50%);text-align:center;z-index:2;pointer-events:none}
+.constructing .castle-greeting,.castle-ready .castle-greeting{display:grid}
+.constructing .castle-greeting{animation:greeting-final 9.5s ease both}
+.castle-ready .castle-greeting{opacity:1}
+.castle-greeting b{font-size:clamp(30px,5.5vw,76px);width:auto;letter-spacing:-.07em;border:0;animation:none;color:#efffff;text-shadow:0 3px 8px #06172e,0 0 22px #73dbde}
+.castle-greeting small{font-size:clamp(12px,1.4vw,18px);color:#e5f9ff}
+@keyframes greeting-final{0%,84%{opacity:0}94%,100%{opacity:1}}
+/* Retrato fornecido pelo proprietário */
+.portrait img,.hero-card .portrait img{object-position:50% 12%;image-rendering:auto}
+.profile-hero .portrait.large{width:130px;height:154px;border-radius:20px}
+.profile-hero .portrait img{object-position:50% 15%}
+:root[data-portrait=focused] .portrait img{transform:scale(1.035);transform-origin:50% 22%;filter:contrast(1.025) saturate(1.025)}
+.photo-choice[data-portrait=focused] img{object-position:50% 12%;filter:contrast(1.025) saturate(1.025)}
+@media(max-width:700px){
+ .profile-hero .portrait.large{width:82px;height:98px;border-radius:15px}
+ .castle-code pre{font-size:8px}
+ .castle-greeting{top:48%}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-motion=animated] .wallpaper{animation:none;will-change:auto}
+ #wallFX{display:none!important}
+ .castle-ready .castle-greeting{display:none!important}
+}
+.wall-guide-link{display:inline-block;margin:7px 0;font-size:12px;font-weight:650}
+body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}

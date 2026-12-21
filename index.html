@@ -7,15 +7,16 @@
 <meta name="description" content="Portfólio interativo de João Vitor Ferreira da Silva, desenvolvedor backend e mobile.">
 <link rel="icon" type="image/svg+xml" href="assets/jv-icon.svg">
 <title>JV Desktop · João Vitor Ferreira da Silva</title>
-<link rel="stylesheet" href="desktop.css?v=3.4.0">
-<script defer src="desktop.js?v=3.4.0"></script>
-<script defer src="jv-apps.js?v=3.4.0"></script>
-<script defer src="jv-github.js?v=3.4.0"></script>
-<script defer src="jv-guide.js?v=3.4.0"></script>
-<script defer src="jv-polish.js?v=3.4.0"></script>
+<link rel="stylesheet" href="desktop.css?v=3.5.0">
+<script defer src="desktop.js?v=3.5.0"></script>
+<script defer src="jv-visuals.js?v=3.5.0"></script>
+<script defer src="jv-apps.js?v=3.5.0"></script>
+<script defer src="jv-github.js?v=3.5.0"></script>
+<script defer src="jv-guide.js?v=3.5.0"></script>
+<script defer src="jv-polish.js?v=3.5.0"></script>
 </head>
 <body>
-<div class="wallpaper" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+<div class="wallpaper" aria-hidden="true"></div><canvas id="wallFX" aria-hidden="true" hidden></canvas><div class="shade" aria-hidden="true"></div>
 <div id="boot" class="boot" hidden>
  <button id="skipBoot">Pular →</button>
  <div class="boot-console" aria-hidden="true">[ OK ] JV Desktop kernel iniciado<br>[ OK ] Interface gráfica carregada<br>[ OK ] Finder e aplicativos disponíveis<br>[ OK ] Ambiente pronto</div><div class="boot-inner"><div class="boot-greeting" aria-hidden="true">hello</div><div class="boot-logo">JV<span>.</span></div><div class="boot-name">João Vitor Desktop</div>
@@ -23,6 +24,7 @@
  <div class="boot-progress"><i></i></div><p id="bootStatus">Iniciando ambiente</p></div>
 </div>
 <section id="lock" class="lock castle-lock constructing" aria-label="Tela de entrada do portfólio">
+ <canvas id="castleBuild" aria-hidden="true"></canvas>
  <div class="castle-code" aria-hidden="true"><pre>public class HelloWorld {
   public static void main(
       String[] args) {
@@ -52,7 +54,7 @@ async function init() {
  </header>
  <div id="menuPanel" class="popover menu-panel" hidden></div>
  <aside class="widgets">
-  <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"><img src="assets/joao-vitor-portrait-v2.webp?v=3.4.0" alt=""></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
+  <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"><img src="assets/joao-vitor-portrait-v2.webp?v=3.5.0" alt=""></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
   <button class="widget clock-widget" data-open="clock" aria-label="Abrir relógio"><span id="widgetClock"></span></button>
   <button class="widget calendar-widget" data-open="calendar"><small id="widgetMonth"></small><div id="miniCalendar"></div></button>
   <button class="widget github-widget" data-open="github"><small>GITHUB</small><b>@Jvtopsilva090</b><em id="desktopGitStats">Ver perfil e repositórios</em></button>

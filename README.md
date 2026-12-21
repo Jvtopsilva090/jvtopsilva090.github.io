@@ -61,3 +61,9 @@ A cada recarga, o portfólio apresenta a construção do castelo ao amanhecer e 
 Os banners usam os ícones de JV Simulados, Gestão de Ouro e JV Connect dos respectivos projetos. O símbolo JV Nexus foi redesenhado com base na identidade roxa e grafite. Os ícones de Calculadora e TechStore são ilustrações próprias. Projetos locais e privados são apresentados sem links para seus repositórios.
 
 A foto de perfil utiliza a segunda imagem enviada pelo proprietário, com enquadramento responsivo.
+
+## Papéis de parede animados
+
+A galeria de Ajustes e a Central de controle oferecem oito paisagens e alternância entre Estático e Animado. Os efeitos locais usam movimento suave, chuva, névoa e pontos de luz. O navegador respeita a preferência de movimento reduzido. O castelo é construído em blocos pixelados durante aproximadamente 8,4 segundos e termina com Hello, World! O visitante pode entrar a qualquer momento.
+
+`wallpaper-guide.html` reúne as quatro imagens novas e prompts individuais para gerar vídeos em loop no Gemini. Os efeitos locais não dependem desses vídeos. `jv-visuals.js` contém a animação do castelo e dos fundos.

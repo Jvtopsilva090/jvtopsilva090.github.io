@@ -32,7 +32,7 @@ const apps={
 const icon=id=>'<span class="app-icon ic-'+id+'">'+svg(id)+'</span>';
 const portrait=(size='')=>'<span class="portrait '+size+'"><img src="assets/joao-vitor-portrait-v2.webp?v=3.4.0" alt="" onerror="this.remove()"></span>';
 const stateKey='jv-desktop-v2';
-let prefs={theme:'light',wall:'city',brightness:100,volume:35,clockStyle:'analog',portrait:'focused'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
+let prefs={theme:'light',wall:'city',brightness:100,volume:35,clockStyle:'analog',portrait:'focused',wallMotion:'animated'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
 function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null')}catch{return null}}
 function save(){
  if(restoring)return;
@@ -42,7 +42,7 @@ function save(){
 function applyPrefs(){
  const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=Object.hasOwn(walls,prefs.wall)?prefs.wall:'city';r.dataset.portrait=prefs.portrait==='focused'?'focused':'original';r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
 }
-function setPref(key,value){prefs[key]=value;applyPrefs();save()}
+function setPref(key,value){prefs[key]=value;applyPrefs();if(key==='wall'||key==='wallMotion')syncWallpaperMotion();save()}
 function toast(title,message){
  const el=document.createElement('div');el.className='toast';el.innerHTML='<b>'+escapeHTML(title)+'</b>'+escapeHTML(message);$('toastStack').append(el);setTimeout(()=>el.remove(),4500);
 }
@@ -153,9 +153,12 @@ function searchResults(q){
 function showControl(){
  const p=$('controlPanel');if(!p.hidden){closePanels();return}closePanels();p.hidden=false;renderControl();
 }
-const walls={city:'Goiânia',aurora:'Aurora',midnight:'Noturno',sunset:'Pôr do sol'};
+const walls={northern:'Aurora polar',neon:'Cidade neon',valley:'Vale dourado',glass:'Vidro violeta',city:'Goiânia',aurora:'Aurora clássica',midnight:'Noturno',sunset:'Pôr do sol'};
 function wallCards(){
  return '<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>'+(prefs.wall===id?'Selecionado':'Selecionar')+'</small></button>').join('')+'</div>';
+}
+function motionOptions(){
+ return '<div class="motion-options" aria-label="Movimento do papel de parede">'+[['static','Estático'],['animated','Animado']].map(([id,label])=>'<button data-motion="'+id+'" aria-pressed="'+(prefs.wallMotion===id)+'" class="'+(prefs.wallMotion===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
 }
 function birthday(month,day){return month===0&&day===9}
 function refreshWidgetClock(){
@@ -174,22 +177,22 @@ async function loadDesktopStats(){
 }
 function renderControl(){
  const tile=(label,detail,ic,action)=>'<button class="control-tile" data-action="'+action+'">'+svg(ic)+'<b>'+label+'</b><span>'+detail+'</span></button>';
- $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+wallCards()+'</div>';
+ $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+motionOptions()+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a></div>';
 }
 function startBoot(replay=false){
- clearTimeout(bootTimer);
+ clearTimeout(bootTimer);stopCastleBuild();pauseWallpaperMotion();
  $('boot').hidden=true;
  const lock=$('lock');lock.hidden=false;$('desktop').inert=true;
- lock.classList.remove('constructing');
+ lock.classList.remove('constructing','castle-ready','building-pixels');
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   void lock.offsetWidth;lock.classList.add('constructing');
-  bootTimer=setTimeout(()=>lock.classList.remove('constructing'),2600);
- }
+  playCastleBuild(lock,()=>{lock.classList.remove('constructing');lock.classList.add('castle-ready')});
+ }else lock.classList.add('castle-ready');
  $('unlock').focus({preventScroll:true});
 }
 function unlockDesktop(){
- clearTimeout(bootTimer);$('lock').classList.remove('constructing');$('lock').hidden=true;
- $('desktop').inert=false;$('desktop').hidden=false;
+ clearTimeout(bootTimer);stopCastleBuild();$('lock').classList.remove('constructing','castle-ready');$('lock').hidden=true;
+ $('desktop').inert=false;$('desktop').hidden=false;syncWallpaperMotion();
  const target=active&&wins.get(active);if(target&&!target.el.hidden)target.el.querySelector('.close')?.focus({preventScroll:true});
  toast('João Vitor','Bem-vindo ao JV Desktop.');
 }
@@ -210,7 +213,7 @@ function init(){
  const saved=readState();if(saved?.prefs){
   prefs={...prefs,...saved.prefs};
   if(!saved.prefs.clockStyle&&saved.windows?.some(w=>w.id==='clock'&&w.data?.mode==='digital'))prefs.clockStyle='digital';
- }applyPrefs();dock();
+ }applyPrefs();syncWallpaperMotion();dock();
  restoring=true;
  if(saved?.windows?.length){
   for(const item of saved.windows.filter(v=>apps[v.id]).sort((a,b)=>(a.z||0)-(b.z||0))){
@@ -247,6 +250,12 @@ function init(){
   if(b.dataset.menu){showMenu(b.dataset.menu,b);return}
   if(b.dataset.menuItem!==undefined){const key=$('menuPanel').dataset.key;runAction(...menuItems[key][+b.dataset.menuItem].slice(1));return}
   if(b.dataset.action){if(b.dataset.action==='!chime')chime();else runAction(b.dataset.action);return}
+  if(['static','animated'].includes(b.dataset.motion)){
+   setPref('wallMotion',b.dataset.motion);
+   if(!$('controlPanel').hidden)renderControl();
+   if(wins.has('settings'))renderWin('settings');
+   return
+  }
   if(b.dataset.wall&&Object.hasOwn(walls,b.dataset.wall)){
    setPref('wall',b.dataset.wall);
    if(!$('controlPanel').hidden)renderControl();
