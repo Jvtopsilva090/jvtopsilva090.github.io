@@ -115,7 +115,7 @@ function musicView(){
  if(s.view==='queue')return '<h2>Próximas músicas</h2>'+musicRows(s.queue,'A fila está vazia.');
  if(s.view==='search')return '<h2>Resultados</h2><p>'+escapeHTML(s.query)+'</p>'+musicRows(s.results,'Nenhum resultado na biblioteca. Cole um link ou pesquise no YouTube Music.')+
  '<p><a href="https://music.youtube.com/search?q='+encodeURIComponent(s.query)+'" target="_blank" rel="noopener noreferrer">Pesquisar no YouTube Music ↗</a></p>';
- return '<div class="jm-hero"><span>JV MUSIC</span><h2>Ouça sua seleção</h2><p>Explore a biblioteca ou adicione um link do YouTube Music.</p><button class="action" data-jm-play="'+musicCatalog[0].id+'">▶ Tocar seleção</button></div><div class="jm-section-head"><h3>Seleção inicial</h3><button data-jm-view="collections">Ver playlists →</button></div>'+musicRows(musicCatalog,'');
+ return '<div class="jm-hero"><span>JV MUSIC</span><h2>Ouça sua seleção</h2><p>Explore a biblioteca ou conecte sua conta Google para buscar no YouTube.</p><button class="action" data-jm-play="'+musicCatalog[0].id+'">▶ Tocar seleção</button></div><div class="jm-section-head"><h3>Seleção inicial</h3><button data-jm-view="collections">Ver playlists →</button></div>'+musicRows(musicCatalog,'');
 }
 function musicShell(){
  return '<div class="jm-app"><header class="jm-head"><div class="jm-brand">'+svg('music')+'<span>JV Music</span></div>'+
@@ -212,7 +212,7 @@ function musicClose(){
 }
 async function musicRequest(path,params){
  const s=musicState;
- if(!s.key&&!s.token)throw Error('Busca online ainda não configurada. A biblioteca local continua disponível.');
+ if(!s.key&&!s.token)throw Error('Conecte sua conta Google para pesquisar no YouTube.');
  const query=new URLSearchParams(params);
  if(s.key&&!s.token)query.set('key',s.key);
  const response=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+query,{
@@ -229,7 +229,7 @@ async function musicSearch(q){
  }
  s.query=q;s.view='search';const words=musicNormalize(q).split(' ').filter(Boolean);
  s.results=musicAll().filter(t=>words.every(w=>musicNormalize(t.title+' '+t.artist).includes(w)));musicRefresh();
- const seq=s.searchSeq;if(!s.key&&!s.token){musicStatus('Busca na biblioteca local.');return}
+ const seq=s.searchSeq;if(!s.key&&!s.token){musicStatus('Busca local. Conecte a conta Google para pesquisar no YouTube.');return}
  musicStatus('Buscando músicas no YouTube…');
  try{
   const data=await musicRequest('search',{part:'snippet',type:'video',videoCategoryId:'10',videoEmbeddable:'true',maxResults:'20',q});

@@ -93,10 +93,10 @@ O player incorporado oficial do YouTube reproduz as faixas disponíveis para inc
 
 ### Configuração única do responsável pelo site
 
-Para habilitar busca pública online para todos os visitantes, crie uma chave da **YouTube Data API v3** no Google Cloud e preencha `youtubeApiKey` em `jv-music-config.js`. Restrinja a chave à API e ao referenciador HTTP do domínio `https://jvtopsilva090.github.io/*`. Uma chave usada no navegador é pública, portanto as restrições e o acompanhamento da cota são essenciais.
+A busca online usa a autorização OAuth da conta conectada. Configure o cliente OAuth Web e a origem JavaScript autorizada `https://jvtopsilva090.github.io`, preenchendo somente `googleOAuthClientId` em `jv-music-config.js`. Configure a tela de consentimento e verifique os requisitos de publicação e verificação do escopo `youtube.readonly`. No modo de teste, apenas usuários de teste autorizados podem conectar.
 
-Para habilitar a conexão voluntária com a conta Google e a leitura de playlists do YouTube, crie um cliente OAuth do tipo aplicativo da Web no Google Cloud, configure a origem JavaScript autorizada `https://jvtopsilva090.github.io` e preencha `googleOAuthClientId` no mesmo arquivo. Configure a tela de consentimento e verifique os requisitos de publicação e verificação do Google para o escopo `youtube.readonly`. Em modo de teste, apenas usuários de teste autorizados podem conectar. O token fica na memória da sessão. Nunca publique segredos de cliente ou tokens.
+Não publique chaves de API sem restrição de aplicação. O campo `youtubeApiKey` pode permanecer vazio. Nunca inclua segredos de cliente ou tokens no repositório. O token OAuth fica na memória da sessão.
 
-O aplicativo não pede chaves aos visitantes. Sem essas credenciais, apenas a busca local funciona e a conexão Google permanece indisponível. A conta conectada permite consultar playlists do YouTube pela API oficial, sem importar histórico ou recomendações do YouTube Music. O YouTube pode exibir anúncios próprios.
+A conta conectada permite consultar playlists do YouTube pela API oficial, sem importar histórico ou recomendações do YouTube Music. A biblioteca local funciona sem login. O YouTube pode exibir anúncios próprios.
 
 Verificações locais: `node tests/music.test.cjs` e `node tests/desktop.test.cjs`.
