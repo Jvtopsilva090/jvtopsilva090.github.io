@@ -126,7 +126,7 @@ function musicShell(){
  '<div class="jm-progress"><input id="jmSeek" type="range" min="0" max="100" value="0" aria-label="Posição da música"><div><span id="jmElapsed">0:00</span><span id="jmDuration">0:00</span></div></div>'+
  '<div class="jm-controls">'+musicButton('shuffle','Aleatório','shuffle')+musicButton('prev','Anterior','prev')+musicButton('toggle','Reproduzir ou pausar','play','primary')+musicButton('next','Próxima','next')+musicButton('repeat','Repetir','repeat')+'</div>'+
  '<label class="jm-volume">Volume <input id="jmVolume" type="range" min="0" max="100" value="'+musicState.volume+'"></label>'+
- '<p id="jmStatus" role="status">Reprodução pelo YouTube.</p><a id="jmExternal" target="_blank" rel="noopener noreferrer" hidden>Abrir no YouTube ↗</a></aside></div></div>';
+ '<p id="jmStatus" role="status">Reprodução pelo YouTube.</p><a id="jmExternal" target="_blank" rel="noopener noreferrer" hidden>Abrir no YouTube ↗</a></aside></div><footer class="jm-legal"><a href="jv-music.html" target="_blank" rel="noopener">Sobre JV Music</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a> · <a href="termos.html" target="_blank" rel="noopener">Termos</a></footer></div>';
 }
 function musicRoot(){return document.querySelector('.jm-app')}
 function musicStatus(msg){const el=document.getElementById('jmStatus');if(el)el.textContent=msg}

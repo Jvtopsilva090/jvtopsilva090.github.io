@@ -66,3 +66,5 @@
 .jm-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .jm-section-head button{color:#ffadbf;font-size:12px}
 .jm-account-list{text-align:left;padding:10px;border-radius:9px;background:#ffffff0c}
+
+.jm-legal{padding:8px 20px 14px;font-size:12px;color:#c7baca}.jm-legal a{color:#ffadbf}
