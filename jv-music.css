@@ -58,3 +58,11 @@
  .jm-now{order:-1}.jm-stage,.jm-stage iframe{height:200px}
  .jm-hero{padding:15px}
 }
+.jm-collections{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
+.jm-collection{display:grid;text-align:left;gap:5px;padding:9px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff0c;min-width:0}
+.jm-collection:hover,.jm-account-list:hover{background:#ffffff1c}
+.jm-collection img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:9px}
+.jm-collection small{font-size:11px;color:#c7baca}
+.jm-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.jm-section-head button{color:#ffadbf;font-size:12px}
+.jm-account-list{text-align:left;padding:10px;border-radius:9px;background:#ffffff0c}
