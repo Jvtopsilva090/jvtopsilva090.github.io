@@ -445,3 +445,52 @@ body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
  .castle-code pre,.castle-code pre:last-child{font-size:9px;line-height:1.35}
 }
 @media(prefers-reduced-motion:reduce){.wall-video{display:none!important}}
+
+/* Barra superior */
+.menubar{height:40px;gap:12px;padding:0 14px;background:rgba(21,34,53,.72);backdrop-filter:blur(26px) saturate(155%);border-bottom:1px solid #e3f3ff40;box-shadow:0 2px 10px #0b1b3030}
+.menubar .brand{font-size:21px;padding:4px 8px}
+.menubar #activeApp{font-size:14px;font-weight:700}
+.menus{gap:2px}.menus button{font-size:13px;padding:6px 8px;border-radius:8px}
+.statusbar,.status-tools{display:flex;align-items:center}
+.statusbar{gap:8px}
+.status-tools{gap:2px;padding:2px 5px;border-radius:12px;border:1px solid #dcecff36;background:#d6e9ff19}
+.statusbar .status-tools button{width:30px;height:28px;min-width:30px;padding:4px;border-radius:8px}
+.statusbar button svg{width:18px;height:18px;stroke-width:1.8}
+.statusbar #dateButton{display:flex;align-items:center;gap:7px;padding:5px 8px;border-left:1px solid #dcecff48;border-radius:0 7px 7px 0;font-size:13px}
+.menu-date{text-transform:capitalize}.menu-time{font-variant-numeric:tabular-nums;font-weight:700}
+.workspace{top:40px}.menu-panel,.control-panel{top:46px}.search-overlay{top:40px}
+.control-panel{width:min(370px,calc(100% - 20px));border-radius:22px}
+.control-tile{min-height:66px}
+.video-wall-group summary{font-size:15px}
+.video-wall-card img{object-fit:cover;aspect-ratio:16/9}
+.video-wall-card:hover{border-color:var(--accent)}
+/* Terminal da entrada */
+.castle-code{top:70px;left:24px;width:clamp(270px,25vw,365px);padding:15px 18px;border-radius:15px;background:#1024389c;opacity:1;box-shadow:0 8px 24px #06142635}
+.castle-code .terminal-caption{font-size:13px;gap:6px}
+.castle-code .terminal-caption i{width:10px;height:10px}
+.castle-code pre,.castle-code pre:last-child{margin-top:10px;font:500 clamp(14px,1.2vw,18px)/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+/* Relógio digital */
+.clock-widget .widget-digital{display:block;font:600 clamp(34px,3.4vw,52px)/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.08em;font-variant-numeric:tabular-nums;color:#20344d}
+.clock-widget:has(.widget-digital){display:grid;justify-content:start;gap:5px;padding:16px 18px;min-height:96px}
+.clock-widget:has(.widget-digital) .clock-widget-info b{display:none}
+.clock-widget:has(.widget-digital) .clock-widget-info small{font-size:12px}
+.digital-face{font-size:clamp(22px,2.4vw,34px);font-variant-numeric:tabular-nums;letter-spacing:-.075em;padding:12px 9px}
+.world-grid:has(.digital-face){grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+@media(max-width:1000px){
+ .menubar{gap:6px;padding:0 9px}.menus button{padding:6px 4px;font-size:12px}
+ .statusbar{gap:4px}.statusbar .status-tools button{width:27px;min-width:27px}
+ .clock-widget .widget-digital{font-size:34px}
+}
+@media(max-width:700px){
+ .menubar{height:44px;gap:4px;padding:0 8px}.workspace,.search-overlay{top:44px}
+ .menu-panel,.control-panel{top:48px}.status-tools{gap:0;padding:1px 3px}
+ .statusbar .status-tools button{width:26px;min-width:26px;height:28px}
+ .statusbar button svg{width:16px;height:16px}.statusbar #dateButton{padding:4px;font-size:12px}
+ .menu-date{display:none}
+ .castle-code{top:50px;left:14px;width:min(245px,calc(100% - 28px));padding:10px 13px}
+ .castle-code pre,.castle-code pre:last-child{font-size:12px;line-height:1.4;margin-top:7px}
+ .castle-code .terminal-caption{font-size:11px}.castle-code .terminal-caption i{width:8px;height:8px}
+ .castle-time{top:32%}
+}
+@media(max-width:380px){.statusbar .status-tools button{width:24px;min-width:24px}.menubar .brand{padding:4px}}
+@media(prefers-reduced-motion:reduce){.castle-code{display:block}}

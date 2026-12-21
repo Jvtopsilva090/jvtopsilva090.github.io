@@ -41,5 +41,8 @@ assert(run("motionOptions()").includes('data-motion="animated"'));
 for(const f of ['wall-northern-lights.jpg','wall-neon-city.jpg','wall-golden-valley.jpg','wall-violet-glass.jpg'])assert(fs.existsSync('assets/'+f),f);
 
 assert(run("wallCards()").includes('data-wall="astronauta"'));
-assert.equal(run("Object.keys(videoWalls).length"),11);
+assert.equal(run("Object.keys(videoWalls).length"),10);
 for(const id of run("Object.keys(videoWalls)"))for(const ext of ['jpg','mp4'])assert(fs.existsSync('assets/wall-motion/'+id+'.'+ext),id+'.'+ext);
+
+assert(!run("Object.hasOwn(videoWalls,'metropole-neon')"));
+assert(run("videoWallPath('aurora-lago','mp4')").includes('v=3.7.0'));

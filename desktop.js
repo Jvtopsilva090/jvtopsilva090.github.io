@@ -183,7 +183,7 @@ function clockControls(){
 function renderControl(){
  const scroll=$('controlPanel').scrollTop;
  const tile=(label,detail,ic,action)=>'<button class="control-tile" data-action="'+action+'">'+svg(ic)+'<b>'+label+'</b><span>'+detail+'</span></button>';
- $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div>'+clockControls()+'<div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+motionOptions()+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a><a class="wall-guide-link" href="video-wallpapers.html" target="_blank" rel="noopener">Galeria de vídeos ↗</a></div>';
+ $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div>'+clockControls()+'<div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+motionOptions()+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a></div>';
  $('controlPanel').scrollTop=scroll;
 }
 function startBoot(replay=false){
@@ -215,13 +215,14 @@ function updateTime(){
   for(let i=1;i<=days;i++)cells+='<span class="'+(i===d.getDate()?'today':birthday(d.getMonth(),i)?'birthday':'')+'" title="'+(birthday(d.getMonth(),i)?'Aniversário de João Vitor':'Dia '+i)+'">'+(birthday(d.getMonth(),i)?'🎂':i)+'</span>';
   $('miniCalendar').className='mini-grid';$('miniCalendar').innerHTML=cells;
  }
- $('dateButton').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'numeric',month:'short'}).format(d)+' · '+menuTime;
+ $('dateButton').innerHTML='<span class="menu-date">'+new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'numeric',month:'short'}).format(d)+'</span><span class="menu-time">'+menuTime+'</span>';
  $('lockTime').textContent=time;$('lockDate').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(d);
  updateClocks(d);
 }
 function init(){
  const saved=readState();if(saved?.prefs){
   prefs={...prefs,...saved.prefs};
+  if(prefs.wall==='metropole-neon')prefs.wall='cidade-futurista';
   if(!saved.prefs.clockStyle&&saved.windows?.some(w=>w.id==='clock'&&w.data?.mode==='digital'))prefs.clockStyle='digital';
  }applyPrefs();syncWallpaperMotion();dock();
  restoring=true;

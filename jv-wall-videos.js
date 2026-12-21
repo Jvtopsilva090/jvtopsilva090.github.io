@@ -7,13 +7,12 @@ const videoWalls={
  'olho-rubro':['Olho rubro','portrait'],
  'olho-de-fogo':['Olho de fogo','portrait'],
  'horizonte-de-fogo':['Horizonte de fogo','portrait'],
- 'metropole-neon':['Metrópole neon','landscape'],
  'aurora-lago':['Aurora no lago','landscape'],
  'fitas-violetas':['Fitas violetas','landscape'],
  'vale-amanhecer':['Vale ao amanhecer','landscape'],
  'cidade-futurista':['Cidade futurista','landscape']
 };
-function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext}
+function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=3.7.0'}
 function syncVideoWall(){
  const video=document.getElementById('wallVideo'),poster=document.getElementById('wallPoster'),back=document.getElementById('videoBackdrop');
  if(!video||!poster||!back)return false;
@@ -42,5 +41,5 @@ function syncVideoWall(){
  return enabled;
 }
 function videoWallCards(){
- return '<details class="video-wall-group" '+(Object.hasOwn(videoWalls,prefs.wall)?'open':'')+'><summary>Vídeos enviados · '+Object.keys(videoWalls).length+' fundos</summary><div class="wall-cards">'+Object.entries(videoWalls).map(([id,[name,shape]])=>'<button class="wall-card video-wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><img src="'+videoWallPath(id,'jpg')+'" alt="" loading="lazy"><b>'+name+'</b><small>'+(shape==='portrait'?'Vertical':'Horizontal')+'</small></button>').join('')+'</div></details>';
+ return '<details class="video-wall-group" '+(Object.hasOwn(videoWalls,prefs.wall)?'open':'')+'><summary>Papéis animados · '+Object.keys(videoWalls).length+' fundos</summary><div class="wall-cards">'+Object.entries(videoWalls).map(([id,[name,shape]])=>'<button class="wall-card video-wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><img src="'+videoWallPath(id,'jpg')+'" alt="" loading="lazy"><b>'+name+'</b><small>'+(shape==='portrait'?'Vertical':'Horizontal')+'</small></button>').join('')+'</div></details>';
 }
