@@ -13,7 +13,7 @@ Portfólio interativo de João Vitor Ferreira da Silva, publicado no GitHub Page
 - Currículo PDF gerado com as informações públicas do portfólio
 - Temas claro e escuro, papéis de parede e central de controle
 - Preferências, janelas e notas mantidas no armazenamento local do navegador
-- Introdução na primeira visita e transição curta nas recargas
+- Introdução e desbloqueio na primeira visita, com restauração das janelas nas recargas
 - Versão anterior em classic.html
 
 ## Executar localmente
@@ -24,7 +24,7 @@ Execute `python3 -m http.server 8000` e abra `http://localhost:8000`.
 
 `index.html` define a área de trabalho. `desktop.css` contém os estilos. `desktop.js` gerencia janelas e preferências. `jv-apps.js` contém os aplicativos, dados do perfil e currículo.
 
-A foto usa temporariamente o avatar público do GitHub. Para substituí-la, adicione a foto ao repositório e altere a função `portrait` em `desktop.js`. Certificados e capturas reais dos projetos podem ser adicionados quando disponíveis. As miniaturas atuais são ilustrações.
+O retrato editado está em `assets/joao-vitor-profile.webp` e o papel de parede ilustrativo de Goiânia está em `assets/goiania-evening.webp`. Para substituí-los, mantenha os nomes ou atualize os caminhos em `desktop.js`, `index.html` e `desktop.css`. Certificados e capturas reais dos projetos podem ser adicionados quando disponíveis. As miniaturas atuais são ilustrações.
 
 ## Serviços externos
 

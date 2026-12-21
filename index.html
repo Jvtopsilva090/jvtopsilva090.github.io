@@ -6,19 +6,19 @@
 <meta name="theme-color" content="#211441">
 <meta name="description" content="Portfólio interativo de João Vitor Ferreira da Silva, desenvolvedor backend e mobile.">
 <title>JV Desktop · João Vitor Ferreira da Silva</title>
-<link rel="stylesheet" href="desktop.css?v=2.1.0">
-<script defer src="desktop.js?v=2.1.2"></script>
-<script defer src="jv-apps.js?v=2.1.1"></script>
+<link rel="stylesheet" href="desktop.css?v=3.0.0">
+<script defer src="desktop.js?v=3.0.0"></script>
+<script defer src="jv-apps.js?v=3.0.0"></script>
 </head>
 <body>
 <div class="wallpaper" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
 <div id="boot" class="boot" hidden>
  <button id="skipBoot">Pular →</button>
- <div class="boot-console" aria-hidden="true">[ OK ] JV Desktop kernel iniciado<br>[ OK ] Interface gráfica carregada<br>[ OK ] Finder e aplicativos disponíveis<br>[ OK ] Ambiente pronto</div><div class="boot-inner"><div class="boot-logo">JV<span>.</span></div><div class="boot-name">João Vitor Desktop</div>
+ <div class="boot-console" aria-hidden="true">[ OK ] JV Desktop kernel iniciado<br>[ OK ] Interface gráfica carregada<br>[ OK ] Finder e aplicativos disponíveis<br>[ OK ] Ambiente pronto</div><div class="boot-inner"><div class="boot-greeting" aria-hidden="true">hello</div><div class="boot-logo">JV<span>.</span></div><div class="boot-name">João Vitor Desktop</div>
  <svg class="boot-lines" viewBox="0 0 640 160" aria-hidden="true"><path d="M4 146H636 M23 146V105H65V146 M79 146V83H117V146 M131 146V98H165V146 M181 146V52H223V146 M196 52V24H208V52 M240 146V74H285V146 M301 146V98H333V146 M349 146V56H392V146 M365 56V29H378V56 M409 146V88H449V146 M466 146V105H501V146 M520 146V73H560V146 M576 146V97H610V146"/></svg>
  <div class="boot-progress"><i></i></div><p id="bootStatus">Iniciando ambiente</p></div>
 </div>
-<section id="lock" class="lock" hidden><div><p id="lockDate"></p><strong id="lockTime"></strong></div><button id="unlock"><span class="portrait big"></span><b>João Vitor</b><small>Entrar na área de trabalho →</small></button></section>
+<section id="lock" class="lock" hidden><div><p id="lockDate"></p><strong id="lockTime"></strong></div><button id="unlock"><span class="portrait big"><img src="assets/joao-vitor-profile.webp" alt=""></span><b>João Vitor</b><small>Desbloquear área de trabalho →</small><span class="lock-hint">Pressione Enter para continuar</span></button></section>
 <div id="desktop" class="desktop">
  <header class="menubar">
   <button id="brand" class="brand" aria-label="Menu JV">JV<span>.</span></button><b id="activeApp">Finder</b>
@@ -27,7 +27,7 @@
  </header>
  <div id="menuPanel" class="popover menu-panel" hidden></div>
  <aside class="widgets">
-  <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
+  <button class="widget profile" data-open="finder" data-page="about"><span class="portrait"><img src="assets/joao-vitor-profile.webp" alt=""></span><span><small><i class="dot"></i> Aberto a oportunidades</small><b>João Vitor</b><em>Backend & Mobile</em></span></button>
   <button class="widget clock-widget" data-open="clock" aria-label="Abrir relógio"><span id="widgetClock"></span></button>
   <button class="widget calendar-widget" data-open="calendar"><small id="widgetMonth"></small><div id="miniCalendar"></div></button>
   <button class="widget location" data-open="contact"><small>LOCALIZAÇÃO</small><b>Goiânia</b><em>Goiás · Brasil</em></button>

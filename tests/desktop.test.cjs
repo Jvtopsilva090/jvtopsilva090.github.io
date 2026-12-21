@@ -16,4 +16,7 @@ assert.equal(run('formatStop(62340)'),'01:02.34');
 run("localStorage.setItem('jv-desktop-note','nota salva')");assert.equal(run('readNote()'),'nota salva');
 assert(run("projectCards()").includes('project-art'));
 assert(!run("finderPage('about')").includes('undefined'));
-console.log('Aplicativos, páginas, PDF, relógio e notas verificados.');
+assert(run("finderPage('about')").includes('profile-hero'));
+for(const f of ['assets/joao-vitor-profile.webp','assets/goiania-evening.webp'])assert(fs.existsSync(f),f);
+assert(run("portrait()").includes('assets/joao-vitor-profile.webp'));
+console.log('Aplicativos, páginas, PDF, relógio, notas e imagens verificados.');
