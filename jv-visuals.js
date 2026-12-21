@@ -62,8 +62,20 @@ function coverImage(ctx,img,w,h){
  const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
  ctx.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih);
 }
-// Código ilustrativo exibido em sincronia com a construção visual.
-const castleSource='public class CastleScene {\n  void build() {\n    var scene = new Scene();\n    scene.setSky("dawn");\n    scene.buildWalls();\n    scene.addTowers();\n    scene.render();\n  }\n}';
+// A mesma função desenha a cena e aparece no terminal da entrada.
+function buildCastleFrame(ctx,pixel,w,h,p){
+ const sky=ctx.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#101d32');sky.addColorStop(1,'#30465d');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ const cols=38,rows=23,tw=w/cols,th=h/rows;
+ ctx.save();ctx.beginPath();
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const threshold=((rows-1-row)+((col*17+row*31)%23)/23*.85)/rows;
+  if(p>=threshold)ctx.rect(Math.floor(col*tw),Math.floor(row*th),Math.ceil(tw)+1,Math.ceil(th)+1);
+ }
+ ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(pixel,0,0,w,h);ctx.restore();
+}
+const castleSource=buildCastleFrame.toString();
 let castleCharCount=-1;
 function renderCastleCode(progress){
  const el=document.getElementById('castleCodeText'),label=document.getElementById('castleProgress');
@@ -72,8 +84,8 @@ function renderCastleCode(progress){
  label.textContent=Math.round(p*100)+'%';
  if(n===castleCharCount)return;
  castleCharCount=n;
- const tokens=castleSource.slice(0,n).split(/(\b(?:public|class|void|var|new)\b|"[^"\n]*"?)/g);
- el.innerHTML=tokens.map((token,i)=>i%2?'<span class="'+(token.startsWith('"')?'code-string':'code-keyword')+'">'+escapeHTML(token)+'</span>':escapeHTML(token)).join('');
+ const tokens=castleSource.slice(0,n).split(/(\b(?:function|const|let|for|if|new|return)\b|'[^'\n]*'?)/g);
+ el.innerHTML=tokens.map((token,i)=>i%2?'<span class="'+(token.startsWith("'")?'code-string':'code-keyword')+'">'+escapeHTML(token)+'</span>':escapeHTML(token)).join('');
 }
 function playCastleBuild(lock,onReady){
  if(castleCleanup)castleCleanup();
@@ -118,16 +130,7 @@ function playCastleBuild(lock,onReady){
   if(t-last>=32||p===1){
    last=t;
    const w=canvas.width,h=canvas.height,cols=38,rows=23,tw=w/cols,th=h/rows;
-   ctx.clearRect(0,0,w,h);
-   const sky=ctx.createLinearGradient(0,0,0,h);
-   sky.addColorStop(0,'#101d32');sky.addColorStop(1,'#30465d');
-   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-   ctx.save();ctx.beginPath();
-   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-    const threshold=((rows-1-row)+((col*17+row*31)%23)/23*.85)/rows;
-    if(p>=threshold)ctx.rect(Math.floor(col*tw),Math.floor(row*th),Math.ceil(tw)+1,Math.ceil(th)+1);
-   }
-   ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(pixel,0,0,w,h);ctx.restore();
+   buildCastleFrame(ctx,pixel,w,h,p);
    if(loaded&&p>.77){ctx.save();ctx.globalAlpha=Math.min(1,(p-.77)/.23);ctx.imageSmoothingEnabled=true;coverImage(ctx,img,w,h);ctx.restore()}
   }
   if(p<1)frame=requestAnimationFrame(draw);
