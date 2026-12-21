@@ -1,6 +1,5 @@
-// Configuração pública do projeto. Restrinja a chave ao domínio e à YouTube Data API v3.
-// O ID OAuth é público. Nunca inclua client_secret ou tokens neste arquivo.
+// Credenciais públicas do aplicativo Web. Nunca inclua o client_secret.
 window.JV_MUSIC_CONFIG = Object.freeze({
- youtubeApiKey: '',
- googleOAuthClientId: ''
+  "youtubeApiKey": "REMOVED_GOOGLE_API_KEY",
+  "googleOAuthClientId": "1009597691848-bmfp39j9f3rtuljio56b21brnbt51abj.apps.googleusercontent.com"
 });
