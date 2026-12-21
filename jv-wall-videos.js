@@ -5,8 +5,11 @@ const videoWalls={
  'fitas-de-luz':['Fitas de luz','landscape'],
  'serra-por-do-sol':['Serra ao pôr do sol','landscape']
 };
-function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=4.0.0'}
+function videoWallPath(id,ext){return 'assets/wall-motion/'+id+'.'+ext+'?v=4.1.0'}
 let wallPlaybackRequest=0,wallPlaybackBound=false;
+function wallStatus(message){
+ document.querySelectorAll('.wall-status').forEach(el=>el.textContent=message);
+}
 function syncVideoWall(){
  const video=document.getElementById('wallVideo'),poster=document.getElementById('wallPoster'),back=document.getElementById('videoBackdrop');
  if(!video||!poster||!back)return false;
@@ -14,18 +17,25 @@ function syncVideoWall(){
  const enabled=!!entry,portrait=enabled&&entry[1]==='portrait';
  root.dataset.videoWall=enabled?(portrait?'portrait':'landscape'):'none';
  back.hidden=!portrait;
- const playing=enabled&&prefs.wallMotion==='animated'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
+ const playing=enabled&&prefs.wallMotion==='animated'&&motionEnabled()&&!document.hidden;
  const request=++wallPlaybackRequest;
  const showPoster=()=>{root.dataset.videoReady='false';video.hidden=true;poster.hidden=!enabled};
  const showVideo=()=>{if(playing&&request===wallPlaybackRequest){root.dataset.videoReady='true';video.hidden=false;poster.hidden=true}};
  if(!wallPlaybackBound){
   wallPlaybackBound=true;
   video.addEventListener('playing',()=>{
-   if(Object.hasOwn(videoWalls,prefs.wall)&&prefs.wallMotion==='animated'&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    root.dataset.videoReady='true';video.hidden=false;poster.hidden=true;
+   if(Object.hasOwn(videoWalls,prefs.wall)&&prefs.wallMotion==='animated'&&!document.hidden&&motionEnabled()){
+    root.dataset.videoReady='true';root.dataset.videoError='false';video.hidden=false;poster.hidden=true;wallStatus('Vídeo em reprodução.');
    }
   });
-  video.addEventListener('error',()=>{root.dataset.videoReady='false';video.hidden=true;poster.hidden=!Object.hasOwn(videoWalls,prefs.wall)});
+  video.addEventListener('error',()=>{
+   root.dataset.videoReady='false';video.hidden=true;poster.hidden=!Object.hasOwn(videoWalls,prefs.wall);
+   root.dataset.videoError='true';wallStatus('Falha ao carregar o vídeo. Tente reproduzir novamente.');
+  });
+  // Retoma a reprodução após interação se o navegador bloquear autoplay.
+  const resume=()=>{if(root.dataset.videoReady!=='true'&&Object.hasOwn(videoWalls,prefs.wall)&&prefs.wallMotion==='animated'&&motionEnabled())syncVideoWall()};
+  document.addEventListener('pointerdown',resume,{passive:true});
+  document.addEventListener('keydown',resume);
  }
  if(enabled){
   const jpg=videoWallPath(prefs.wall,'jpg');
@@ -34,12 +44,12 @@ function syncVideoWall(){
  }
  if(playing){
   const src=videoWallPath(prefs.wall,'mp4');
-  video.muted=true;video.defaultMuted=true;video.playsInline=true;
+  video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.preload='auto';
   if(video.getAttribute('src')!==src){showPoster();video.src=src;video.load()}
   // Keep the element rendered during playback so desktop browsers can decode it.
   video.hidden=false;
   const attempt=video.play();
-  if(attempt?.then)attempt.then(showVideo).catch(()=>{if(request===wallPlaybackRequest)showPoster()});
+  if(attempt?.then)attempt.then(showVideo).catch(()=>{if(request===wallPlaybackRequest){showPoster();wallStatus('Reprodução pausada pelo navegador. Use Reproduzir novamente.')}});
   else if(video.readyState>=2)showVideo();
  }else{
   video.pause();showPoster();

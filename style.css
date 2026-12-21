@@ -1720,3 +1720,11 @@ body.light-theme .technology-card,body.light-theme .project-card,
 body.light-theme .about-card,body.light-theme .contact-card,body.light-theme .hero-visual{
  background:rgba(240,246,255,.70);border-color:rgba(70,90,130,.20)
 }
+.topbar,.ai-chat-panel,.technology-card,.project-card,.about-card,.contact-card,.hero-visual{
+ background:rgba(35,42,65,.42);border-color:rgba(207,224,255,.23);
+ -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)
+}
+body.light-theme .topbar,body.light-theme .ai-chat-panel,body.light-theme .technology-card,
+body.light-theme .project-card,body.light-theme .about-card,body.light-theme .contact-card{
+ background:rgba(239,246,255,.52)
+}

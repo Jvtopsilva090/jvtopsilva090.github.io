@@ -2,7 +2,7 @@ const vm=require('vm'),fs=require('fs'),assert=require('assert');
 const store=new Map(),elements=new Map();
 const doc={addEventListener(){},getElementById(id){if(!elements.has(id))elements.set(id,{textContent:''});return elements.get(id)}};
 const ctx={document:doc,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},Date,Intl,Map,TextDecoder,Uint8Array,console,window:{addEventListener(){}}};
-vm.createContext(ctx);for(const f of ['jv-wall-videos.js','desktop.js','jv-visuals.js','jv-apps.js','jv-github.js','jv-guide.js','jv-polish.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
+vm.createContext(ctx);for(const f of ['jv-wall-videos.js','desktop.js','jv-visuals.js','jv-apps.js','jv-github.js','jv-guide.js','jv-polish.js','jv-extras.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 for(const id of run('Object.keys(apps)')){
  const html=run("renderApp("+JSON.stringify(id)+",{page:defaultPage("+JSON.stringify(id)+"),data:{},history:[],hi:0})");
@@ -45,7 +45,7 @@ assert.equal(run("Object.keys(videoWalls).length"),3);
 for(const id of run("Object.keys(videoWalls)"))for(const ext of ['jpg','mp4'])assert(fs.existsSync('assets/wall-motion/'+id+'.'+ext),id+'.'+ext);
 
 assert(!run("Object.hasOwn(videoWalls,'metropole-neon')"));
-assert(run("videoWallPath('cidade-neon','mp4')").includes('v=4.0.0'));
+assert(run("videoWallPath('cidade-neon','mp4')").includes('v=4.1.0'));
 
 assert(run("wallCards()").includes('data-wall-library="animated"'));
 for(const id of ['cidade-neon','fitas-de-luz','serra-por-do-sol'])assert(run("Object.hasOwn(videoWalls,"+JSON.stringify(id)+")"));
@@ -62,3 +62,13 @@ assert(run("ghRepoCard({name:'demo',language:'Java',updated_at:'2026-01-01',topi
 assert(fs.readFileSync('desktop.css','utf8').includes('data-video-ready=true'));
 assert(!fs.readFileSync('jv-wall-videos.js','utf8').includes("getElementById('lock')?.hidden"));
 console.log('Galeria animada, vidro e filtros GitHub verificados.');
+
+assert.equal(run('profileAge(new Date(2027,0,8))'),22);
+assert.equal(run('profileAge(new Date(2027,0,9))'),23);
+assert(run("renderApp('photos',{data:{}})").includes('Enquadramento aproximado'));
+assert(!run("renderApp('photos',{data:{}})").includes('Foto original'));
+assert(run("renderApp('music',{data:{}})").includes('data-music-play'));
+assert(run("renderApp('trash',{data:{}})").includes('versionList'));
+assert(fs.readFileSync('desktop.css','utf8').includes('data-ui-motion=reduce'));
+assert(fs.readFileSync('index.html','utf8').includes('jv-extras.js'));
+console.log('Entrada, idade, música, fotos e versões verificados.');

@@ -32,28 +32,41 @@ const apps={
 const icon=id=>'<span class="app-icon ic-'+id+'">'+svg(id)+'</span>';
 const portrait=(size='')=>'<span class="portrait '+size+'"><img src="assets/joao-vitor-portrait-v2.webp?v=3.4.0" alt="" onerror="this.remove()"></span>';
 const stateKey='jv-desktop-v2';
-let prefs={theme:'light',wall:'cidade-neon',brightness:100,volume:35,clockStyle:'analog',menuSeconds:false,portrait:'focused',wallMotion:'animated'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
+let prefs={theme:'light',wall:'cidade-neon',brightness:100,volume:35,clockStyle:'analog',menuSeconds:false,portrait:'focused',wallMotion:'animated',motionMode:'full'},wins=new Map(),active=null,z=20,restoring=false,bootTimer;
 function readState(){try{return JSON.parse(localStorage.getItem(stateKey)||'null')}catch{return null}}
 function save(){
  if(restoring)return;
+ try{if(wins.has('mail'))localStorage.setItem('jv-mail-data',JSON.stringify(wins.get('mail').data))}catch{}
  const list=[...wins].map(([id,w])=>({id,page:w.page,hidden:w.el.hidden,left:w.el.style.left,top:w.el.style.top,width:w.el.style.width,height:w.el.style.height,max:w.el.classList.contains('maximized'),data:w.data,history:w.history,hi:w.hi,scroll:w.scroll||0,innerScroll:w.innerScroll||0,z:+w.el.style.zIndex}));
  try{localStorage.setItem(stateKey,JSON.stringify({layoutVersion:2,prefs,windows:list,active}))}catch{}
 }
+function motionEnabled(){
+ return prefs.motionMode==='full'||(prefs.motionMode!=='reduced'&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
 function applyPrefs(){
- const r=document.documentElement;r.dataset.theme=prefs.theme;r.dataset.wall=(Object.hasOwn(walls,prefs.wall)||Object.hasOwn(videoWalls,prefs.wall))?prefs.wall:'city';r.dataset.portrait=prefs.portrait==='focused'?'focused':'original';r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
+ const r=document.documentElement;r.dataset.uiMotion=motionEnabled()?'full':'reduce';r.dataset.theme=prefs.theme;r.dataset.wall=(Object.hasOwn(walls,prefs.wall)||Object.hasOwn(videoWalls,prefs.wall))?prefs.wall:'city';r.dataset.portrait=prefs.portrait==='focused'?'focused':'original';r.style.setProperty('--brightness',Math.max(.55,prefs.brightness/100));
  if(Object.hasOwn(videoWalls,prefs.wall))r.style.setProperty('--wall','url("'+videoWallPath(prefs.wall,'jpg')+'")');else r.style.removeProperty('--wall');
 }
-function setPref(key,value){prefs[key]=value;applyPrefs();if(key==='wall'||key==='wallMotion')syncWallpaperMotion();save()}
+function setPref(key,value){prefs[key]=value;applyPrefs();if(key==='wall'||key==='wallMotion'||key==='motionMode')syncWallpaperMotion();save()}
 function toast(title,message){
- const el=document.createElement('div');el.className='toast';el.innerHTML='<b>'+escapeHTML(title)+'</b>'+escapeHTML(message);$('toastStack').append(el);setTimeout(()=>el.remove(),4500);
+ const el=document.createElement('div');el.className='toast';el.innerHTML='<b>'+escapeHTML(title)+'</b>'+escapeHTML(message);$('toastStack').append(el);setTimeout(()=>{el.classList.add('leaving');setTimeout(()=>el.remove(),250)},2800);
 }
 function chime(){
  if(!prefs.volume)return;
  try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=740;g.gain.setValueAtTime(prefs.volume/100*.10,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.22);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.23);o.onended=()=>ctx.close()}catch{}
 }
 function dock(){
- const ids=['finder','launchpad','browser','terminal','assistant','mail','notes','calendar','code','photos','clock','calculator','settings','github','documents','linkedin','instagram','trash'];
+ const ids=['finder','launchpad','browser','terminal','mail','music','settings','github'];
  $('dock').innerHTML=ids.map(id=>'<button data-open="'+id+'" title="'+apps[id]+'" aria-label="'+apps[id]+'">'+icon(id)+'</button>').join('');
+ const bar=$('dock');
+ bar.onpointermove=e=>{
+  if(e.pointerType==='touch')return;
+  bar.querySelectorAll('button').forEach(b=>{
+   const rect=b.getBoundingClientRect(),distance=Math.abs(e.clientX-(rect.left+rect.width/2));
+   b.style.setProperty('--magnify',String(1+Math.max(0,1-distance/92)*.36));
+  });
+ };
+ bar.onpointerleave=()=>bar.querySelectorAll('button').forEach(b=>b.style.removeProperty('--magnify'));
  updateDock();
 }
 function updateDock(){document.querySelectorAll('#dock [data-open]').forEach(b=>b.classList.toggle('running',wins.has(b.dataset.open)))}
@@ -82,6 +95,13 @@ function navigate(id,page,record=true){
  w.page=page;w.scroll=0;w.innerScroll=0;renderWin(id);focusWin(id);save();
 }
 function historyMove(id,delta){const w=wins.get(id);if(!w)return;const i=w.hi+delta;if(i<0||i>=w.history.length)return;w.hi=i;navigate(id,w.history[i],false)}
+function localAppData(id){
+ try{
+  if(id==='notes')return {text:localStorage.getItem('jv-desktop-note')||''};
+  if(id==='mail')return JSON.parse(localStorage.getItem('jv-mail-data')||'{}');
+ }catch{}
+ return {};
+}
 function openWin(id,page,restore){
  if(!apps[id])return;
  closePanels();
@@ -91,7 +111,7 @@ function openWin(id,page,restore){
  const area=$('workspace'),aw=area.clientWidth,ah=area.clientHeight;
  el.style.left=Math.max(5,Math.min(Math.max(5,aw-Math.min(800,aw-24)-5),(aw-Math.min(800,aw-24))/2+offset))+'px';
  el.style.top=Math.max(5,Math.min(Math.max(5,ah-Math.min(580,ah-16)-5),(ah-Math.min(580,ah-16))/2+offset))+'px';
- const w={el,page:p,scroll:restore?.scroll||0,innerScroll:restore?.innerScroll||0,data:restore?.data||{},history:restore?.history||[p],hi:restore?.hi||0};wins.set(id,w);
+ const w={el,page:p,scroll:restore?.scroll||0,innerScroll:restore?.innerScroll||0,data:restore?.data||localAppData(id),history:restore?.history||[p],hi:restore?.hi||0};wins.set(id,w);
  el.innerHTML='<div class="titlebar"><div class="traffic"><button class="close" title="Fechar" aria-label="Fechar">×</button><button class="min" title="Minimizar" aria-label="Minimizar">−</button><button class="max" title="Maximizar" aria-label="Maximizar">+</button></div><strong>'+apps[id]+'</strong></div><div class="window-body"></div>';
  area.append(el);
  if(restore){
@@ -160,7 +180,7 @@ let wallLibrary='animated';
 function wallCards(){
  const images='<div class="wall-cards">'+Object.entries(walls).map(([id,n])=>'<button class="wall-card '+(prefs.wall===id?'selected':'')+'" data-wall="'+id+'" aria-pressed="'+(prefs.wall===id)+'"><span class="wall-thumb" data-preview="'+id+'"></span><b>'+n+'</b><small>Imagem estática</small></button>').join('')+'</div>';
  const tabs='<div class="wall-library-tabs" aria-label="Tipo de papel de parede">'+[['static','Estáticos'],['animated','Animados']].map(([id,label])=>'<button data-wall-library="'+id+'" aria-pressed="'+(wallLibrary===id)+'" class="'+(wallLibrary===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
- return tabs+'<div '+(wallLibrary==='animated'?'':'hidden')+'>'+videoWallCards()+'</div><div '+(wallLibrary==='static'?'':'hidden')+'>'+images+'</div>';
+ return tabs+'<div '+(wallLibrary==='animated'?'':'hidden')+'>'+videoWallCards()+'<p class="wall-status">'+(document.documentElement?.dataset?.videoReady==='true'?'Vídeo em reprodução.':'Selecione um vídeo para reproduzir.')+'</p><button class="action secondary" data-wall-retry>Reproduzir novamente</button></div><div '+(wallLibrary==='static'?'':'hidden')+'>'+images+'</div>';
 }
 // Compatibilidade com a tela de ajustes. O tipo é escolhido na galeria.
 function motionOptions(){return ''}
@@ -185,7 +205,7 @@ function clockControls(){
 function renderControl(){
  const scroll=$('controlPanel').scrollTop;
  const tile=(label,detail,ic,action)=>'<button class="control-tile" data-action="'+action+'">'+svg(ic)+'<b>'+label+'</b><span>'+detail+'</span></button>';
- $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div>'+clockControls()+'<div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a></div>';
+ $('controlPanel').innerHTML='<div class="control-heading"><b>Central de controle</b><small>JV Desktop</small></div><div class="control-grid"><div class="control-tile">'+svg('wifi')+'<b>Rede</b><span>'+(navigator.onLine?'Conectado':'Sem conexão')+'</span></div>'+tile('Aparência',prefs.theme==='dark'?'Escura':'Clara','moon','!theme')+tile('Tela cheia',document.fullscreenElement?'Ativa':'Alternar','controls','!fullscreen')+'<button class="control-tile" data-open="settings">'+svg('settings')+'<b>Ajustes</b><span>Personalizar</span></button></div>'+clockControls()+'<div class="control-section"><label>Animações</label><div class="motion-options">'+[['full','Ativas'],['system','Sistema'],['reduced','Reduzidas']].map(([id,label])=>'<button data-ui-motion="'+id+'" class="'+(prefs.motionMode===id?'selected':'')+'" aria-pressed="'+(prefs.motionMode===id)+'">'+label+'</button>').join('')+'</div></div><div class="control-section"><label>Brilho do fundo</label><input aria-label="Brilho do fundo" type="range" min="55" max="120" value="'+prefs.brightness+'" data-pref="brightness"></div><div class="control-section"><label>Volume dos avisos</label><input aria-label="Volume dos avisos" type="range" min="0" max="100" value="'+prefs.volume+'" data-pref="volume"><button class="action secondary" data-action="!chime">Testar som</button></div><div class="control-section"><label>Papel de parede</label>'+wallCards()+'<a class="wall-guide-link" href="wallpaper-guide.html" target="_blank" rel="noopener">Imagens e prompts para Gemini ↗</a></div>';
  $('controlPanel').scrollTop=scroll;
 }
 function startBoot(replay=false){
@@ -194,7 +214,7 @@ function startBoot(replay=false){
  const lock=$('lock');lock.hidden=false;$('desktop').inert=true;syncWallpaperMotion();
  lock.classList.remove('constructing','castle-ready','building-pixels');
  renderCastleCode(0);
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(motionEnabled()){
   void lock.offsetWidth;lock.classList.add('constructing');
   playCastleBuild(lock,()=>{renderCastleCode(1);lock.classList.remove('constructing');lock.classList.add('castle-ready')});
  }else{renderCastleCode(1);lock.classList.add('castle-ready')}
@@ -204,7 +224,7 @@ function unlockDesktop(){
  clearTimeout(bootTimer);stopCastleBuild();$('lock').classList.remove('constructing','castle-ready');$('lock').hidden=true;
  $('desktop').inert=false;$('desktop').hidden=false;syncWallpaperMotion();
  const target=active&&wins.get(active);if(target&&!target.el.hidden)target.el.querySelector('.close')?.focus({preventScroll:true});
- toast('João Vitor','Bem-vindo ao JV Desktop.');
+ 
 }
 function updateTime(){
  const d=new Date(),time=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(d);
@@ -225,23 +245,25 @@ function updateTime(){
 function init(){
  const saved=readState();if(saved?.prefs){
   prefs={...prefs,...saved.prefs};
+  if(!['full','system','reduced'].includes(prefs.motionMode))prefs.motionMode='full';
+  prefs.portrait='focused';
   if(['astronauta','querubim','estatua-dourada','olho-rubro','olho-de-fogo','horizonte-de-fogo','aurora-lago','cidade-futurista','metropole-neon'].includes(prefs.wall))prefs.wall='cidade-neon';
   if(prefs.wall==='fitas-violetas')prefs.wall='fitas-de-luz';
   if(prefs.wall==='vale-amanhecer')prefs.wall='serra-por-do-sol';
   if(!Object.hasOwn(walls,prefs.wall)&&!Object.hasOwn(videoWalls,prefs.wall))prefs.wall='city';
   if(!saved.prefs.clockStyle&&saved.windows?.some(w=>w.id==='clock'&&w.data?.mode==='digital'))prefs.clockStyle='digital';
  }
+ try{
+  const oldNotes=saved?.windows?.find(w=>w.id==='notes')?.data?.text;
+  if(oldNotes&&!localStorage.getItem('jv-desktop-note'))localStorage.setItem('jv-desktop-note',oldNotes);
+  const oldMail=saved?.windows?.find(w=>w.id==='mail')?.data;
+  if(oldMail&&!localStorage.getItem('jv-mail-data'))localStorage.setItem('jv-mail-data',JSON.stringify(oldMail));
+ }catch{}
  wallLibrary=Object.hasOwn(videoWalls,prefs.wall)?'animated':'static';
  prefs.wallMotion=wallLibrary;
  applyPrefs();syncWallpaperMotion();dock();
  restoring=true;
- if(saved?.windows?.length){
-  for(const item of saved.windows.filter(v=>apps[v.id]).sort((a,b)=>(a.z||0)-(b.z||0))){
-   if(saved.layoutVersion!==2&&parseFloat(item.top)<30)delete item.top;
-   openWin(item.id,item.page,item);
-  }
-  if(saved.active&&wins.has(saved.active)&&!wins.get(saved.active).el.hidden)focusWin(saved.active,false);else nextActive();
- }else if(!saved)openWin('finder','about');
+ openWin('finder','about');
  restoring=false;save();
  refreshWidgetClock();updateTime();setInterval(updateTime,1000);
  loadDesktopStats();
@@ -269,11 +291,15 @@ function init(){
   if(b.dataset.open){openWin(b.dataset.open,b.dataset.page);return}
   if(b.dataset.menu){showMenu(b.dataset.menu,b);return}
   if(b.dataset.menuItem!==undefined){const key=$('menuPanel').dataset.key;runAction(...menuItems[key][+b.dataset.menuItem].slice(1));return}
+  if(b.hasAttribute('data-wall-retry')){syncWallpaperMotion();return}
   if(['animated','static'].includes(b.dataset.wallLibrary)){
    wallLibrary=b.dataset.wallLibrary;
    if(!$('controlPanel').hidden)renderControl();
    if(wins.has('settings'))renderWin('settings');
    return
+  }
+  if(['full','system','reduced'].includes(b.dataset.uiMotion)){
+   setPref('motionMode',b.dataset.uiMotion);renderControl();return
   }
   if(b.dataset.clockStyle&&['analog','digital'].includes(b.dataset.clockStyle)){setPref('clockStyle',b.dataset.clockStyle);refreshWidgetClock();updateClocks();if(wins.has('clock'))renderWin('clock');renderControl();return}
   if(b.dataset.action){if(b.dataset.action==='!chime')chime();else runAction(b.dataset.action);return}
@@ -301,3 +327,5 @@ function init(){
  startBoot();
 }
 document.addEventListener('DOMContentLoaded',init);
+
+window.addEventListener('pageshow',e=>{if(e.persisted)startBoot(true)});

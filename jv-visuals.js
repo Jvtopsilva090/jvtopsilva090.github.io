@@ -11,7 +11,7 @@ function syncWallpaperMotion(){
  const canvas=document.getElementById('wallFX');
  if(!canvas)return;
  cancelAnimationFrame(wallpaperFrame);wallpaperFrame=0;
- const motion=prefs.wallMotion==='animated'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motion=prefs.wallMotion==='animated'&&motionEnabled();
  document.documentElement.dataset.motion=motion?'animated':'static';
  canvas.hidden=!motion||videoActive;
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -78,55 +78,58 @@ function renderCastleCode(progress){
 function playCastleBuild(lock,onReady){
  if(castleCleanup)castleCleanup();
  const canvas=document.getElementById('castleBuild');
- if(!canvas||matchMedia('(prefers-reduced-motion: reduce)').matches){onReady();return}
+ if(!canvas||!motionEnabled()){onReady();return}
  const ctx=canvas.getContext('2d');
  if(!ctx){onReady();return}
- let frame=0,cancelled=false,start=0,last=0;
- const img=new Image();img.src='assets/castle-dawn.webp';
- const pixel=document.createElement('canvas'),pixelCtx=pixel.getContext('2d');
+ let frame=0,cancelled=false,start=0,last=0,loaded=false;
+ const img=new Image(),pixel=document.createElement('canvas'),pixelCtx=pixel.getContext('2d');
  function cleanup(){
-  cancelled=true;cancelAnimationFrame(frame);canvas.style.opacity='';lock.classList.remove('building-pixels');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  cancelled=true;cancelAnimationFrame(frame);canvas.style.opacity='';
+  lock.classList.remove('building-pixels');ctx.clearRect(0,0,canvas.width,canvas.height);
  }
  castleCleanup=cleanup;
  function prepare(){
-  if(cancelled||!pixelCtx)return;
   canvas.width=Math.max(1,Math.min(innerWidth,1600));
   canvas.height=Math.max(1,Math.round(canvas.width*innerHeight/innerWidth));
   pixel.width=Math.max(48,Math.round(canvas.width/9));
   pixel.height=Math.max(32,Math.round(pixel.width*canvas.height/canvas.width));
-  coverImage(pixelCtx,img,pixel.width,pixel.height);
+  const w=pixel.width,h=pixel.height;
+  // Cena pixelada local disponível mesmo antes de a imagem terminar de carregar.
+  pixelCtx.fillStyle='#172c48';pixelCtx.fillRect(0,0,w,h);
+  pixelCtx.fillStyle='#df9d75';pixelCtx.fillRect(0,h*.38,w,h*.34);
+  pixelCtx.fillStyle='#33485c';pixelCtx.fillRect(0,h*.72,w,h*.28);
+  pixelCtx.fillStyle='#29384d';
+  pixelCtx.fillRect(w*.29,h*.49,w*.42,h*.26);
+  for(const x of [.27,.42,.58,.73]){
+   pixelCtx.fillRect(w*(x-.035),h*.34,w*.07,h*.41);
+   for(let j=0;j<3;j++)pixelCtx.fillRect(w*(x-.04+j*.03),h*.30,w*.018,h*.06);
+  }
+  if(loaded)coverImage(pixelCtx,img,w,h);
  }
+ img.onload=()=>{if(!cancelled){loaded=true;coverImage(pixelCtx,img,pixel.width,pixel.height)}};
+ img.onerror=()=>{};
+ prepare();lock.classList.add('building-pixels');img.src='assets/castle-dawn.webp';
  function draw(t){
   if(cancelled)return;
   if(!start)start=t;
   const p=Math.min(1,(t-start)/8400);
   canvas.style.opacity=document.documentElement.dataset.videoReady==='true'?String(1-Math.max(0,(p-.8)/.2)):'1';
   renderCastleCode(p);
-  if(t-last>=40||p===1){
+  if(t-last>=32||p===1){
    last=t;
    const w=canvas.width,h=canvas.height,cols=38,rows=23,tw=w/cols,th=h/rows;
-   ctx.clearRect(0,0,w,h);
-   ctx.save();ctx.beginPath();
+   ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();
    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-    const noise=((col*17+row*31)%23)/23;
-    const threshold=((rows-1-row)+noise*.85)/rows;
+    const threshold=((rows-1-row)+((col*17+row*31)%23)/23*.85)/rows;
     if(p>=threshold)ctx.rect(Math.floor(col*tw),Math.floor(row*th),Math.ceil(tw)+1,Math.ceil(th)+1);
    }
    ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(pixel,0,0,w,h);ctx.restore();
-   if(p>.77){
-    ctx.save();ctx.globalAlpha=Math.min(1,(p-.77)/.23);
-    ctx.imageSmoothingEnabled=true;coverImage(ctx,img,w,h);ctx.restore();
-   }
+   if(loaded&&p>.77){ctx.save();ctx.globalAlpha=Math.min(1,(p-.77)/.23);ctx.imageSmoothingEnabled=true;coverImage(ctx,img,w,h);ctx.restore()}
   }
   if(p<1)frame=requestAnimationFrame(draw);
   else{cleanup();lock.classList.add('castle-ready');onReady()}
  }
- img.onload=()=>{
-  if(cancelled)return;
-  prepare();lock.classList.add('building-pixels');frame=requestAnimationFrame(draw);
- };
- img.onerror=()=>{if(!cancelled){cleanup();onReady()}};
+ frame=requestAnimationFrame(draw);
 }
 function stopCastleBuild(){
  if(castleCleanup){castleCleanup();castleCleanup=null}
@@ -136,4 +139,6 @@ window.addEventListener('resize',()=>{
  if(prefs.wallMotion==='animated')syncWallpaperMotion();
 });
 
-if(typeof matchMedia==='function')matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncWallpaperMotion);
+if(typeof matchMedia==='function')matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{
+ if(prefs.motionMode==='system'){applyPrefs();syncWallpaperMotion()}
+});

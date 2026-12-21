@@ -27,7 +27,7 @@ function ghShell(id,p){
 async function ghGet(path){
  const url=ghApi+path,now=Date.now(),cached=ghRequests.get(url);
  if(cached&&now-cached.at<180000)return cached.promise;
- const promise=fetch(url,{headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(15000)}).then(r=>{
+ const promise=fetch(url,{headers:{Accept:'application/vnd.github+json'},...(typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(15000)}:{})}).then(r=>{
   if(!r.ok){const e=new Error(r.status===403||r.status===429?'Limite de consultas do GitHub atingido. Tente novamente mais tarde.':'GitHub respondeu com erro '+r.status+'.');e.status=r.status;throw e}
   return r.json();
  }).catch(e=>{ghRequests.delete(url);throw e});
@@ -48,6 +48,17 @@ function ghMarkdown(text){
  for(const line of String(text).slice(0,150000).split('\n')){
   if(/^\s*\x60\x60\x60/.test(line)){if(list){out+='</ul>';list=false}out+=code?'</code></pre>':'<pre><code>';code=!code;continue}
   if(code){out+=escapeHTML(line)+'\n';continue}
+  if(/<img\b/i.test(line)){
+   for(const tag of line.match(/<img\b[^>]*>/gi)||[]){
+    const src=tag.match(/\bsrc=["']([^"']+)["']/i)?.[1],alt=tag.match(/\balt=["']([^"']*)["']/i)?.[1]||'Imagem do README';
+    const safe=ghSafeUrl(src);
+    if(safe&&/^(raw\.githubusercontent\.com|github-readme-stats\.vercel\.app|readme-typing-svg\.demolab\.com|img\.shields\.io|komarev\.com|github-readme-streak-stats\.herokuapp\.com|github\.com)$/.test(new URL(safe).hostname))
+     out+='<img class="gh-readme-image" src="'+escapeHTML(safe)+'" alt="'+escapeHTML(alt)+'" loading="lazy">';
+   }
+   continue;
+  }
+  const htmlHeading=line.match(/<h([1-6])[^>]*>([^<>]+)<\/h[1-6]>/i);
+  if(htmlHeading){out+='<h'+htmlHeading[1]+'>'+escapeHTML(htmlHeading[2])+'</h'+htmlHeading[1]+'>';continue}
   const item=line.match(/^\s*[-*+]\s+(.+)/),heading=line.match(/^(#{1,6})\s+(.+)/);
   if(!item&&list){out+='</ul>';list=false}
   if(item){if(!list){out+='<ul>';list=true}out+='<li>'+ghInline(item[1])+'</li>'}
@@ -70,7 +81,7 @@ async function ghRepos(){
 function ghRepoList(repos,id){return repos.length?repos.map(r=>ghRepoCard(r,id)).join(''):'<p>Nenhum repositório encontrado.</p>'}
 function ghProfile(data,repos,readme,id){
  const featured=[...repos].sort((a,b)=>(b.stargazers_count-a.stargazers_count)||String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,4);
- return '<div class="gh-profile"><aside class="gh-profile-side">'+portrait('gh-avatar')+'<h1>João Vitor Ferreira da Silva</h1><p class="gh-login">'+escapeHTML(data.login||ghUser)+'</p><p>Desenvolvedor Backend & Mobile</p>'+ghLink(id,'gh-repos','Explorar repositórios','gh-button gh-wide')+'<p class="gh-profile-detail">⌖ Goiânia, GO</p><p class="gh-profile-detail">◎ '+(data.followers||0)+' seguidores · '+(data.following||0)+' seguindo</p></aside><div class="gh-profile-main"><div class="gh-stats"><span><b>'+repos.length+'</b> repositórios</span><span><b>'+repos.reduce((n,r)=>n+(r.stargazers_count||0),0)+'</b> estrelas</span><span><b>'+repos.reduce((n,r)=>n+(r.forks_count||0),0)+'</b> forks</span></div><article class="gh-readme"><div class="gh-readme-label">'+escapeHTML(ghUser)+' / README.md</div>'+(readme?ghMarkdown(readme):'<h2>Olá, sou João Vitor 👋</h2><p>Desenvolvedor com foco em backend, aplicativos mobile e automação em Goiânia.</p><h3>Tecnologias</h3>'+tags(skills))+'</article><div class="gh-section-heading"><h2>Destaques</h2>'+ghLink(id,'gh-repos','Ver todos','gh-text-link')+'</div><div class="gh-repo-grid">'+ghRepoList(featured,id)+'</div></div></div>';
+ return '<div class="gh-profile"><aside class="gh-profile-side">'+portrait('gh-avatar')+'<h1>João Vitor Ferreira da Silva</h1><p class="gh-login">'+escapeHTML(data.login||ghUser)+'</p><p>'+escapeHTML(data.bio||'Desenvolvedor Backend & Mobile')+'</p><p class="gh-profile-detail">'+(typeof profileAge==='function'?profileAge()+' anos · ':'')+'Formado em ADS pela PUC Goiás</p>'+ghLink(id,'gh-repos','Explorar repositórios','gh-button gh-wide')+'<p class="gh-profile-detail">⌖ '+escapeHTML(data.location||'Goiânia, GO')+'</p><p class="gh-profile-detail">Membro desde '+escapeHTML(new Date(data.created_at).getFullYear())+'</p><p class="gh-profile-detail">◎ '+(data.followers||0)+' seguidores · '+(data.following||0)+' seguindo</p></aside><div class="gh-profile-main"><div class="gh-stats"><span><b>'+repos.length+'</b> repositórios</span><span><b>'+repos.reduce((n,r)=>n+(r.stargazers_count||0),0)+'</b> estrelas</span><span><b>'+repos.reduce((n,r)=>n+(r.forks_count||0),0)+'</b> forks</span></div><article class="gh-readme"><div class="gh-readme-label">'+escapeHTML(ghUser)+' / README.md</div>'+(readme?ghMarkdown(readme):'<h2>Olá, sou João Vitor 👋</h2><p>Desenvolvedor com foco em backend, aplicativos mobile e automação em Goiânia.</p><h3>Tecnologias</h3>'+tags(skills))+'</article><div class="gh-section-heading"><h2>Destaques</h2>'+ghLink(id,'gh-repos','Ver todos','gh-text-link')+'</div><div class="gh-repo-grid">'+ghRepoList(featured,id)+'</div></div></div>';
 }
 function ghRepoListView(repos,id){
  const languages=[...new Set(repos.map(r=>r.language).filter(Boolean))].sort();

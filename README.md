@@ -13,7 +13,7 @@ Portfólio interativo de João Vitor Ferreira da Silva, publicado no GitHub Page
 - Currículo PDF gerado com as informações públicas do portfólio
 - Temas claro e escuro, papéis de parede e central de controle
 - Preferências, janelas e notas mantidas no armazenamento local do navegador
-- Introdução e desbloqueio a cada recarga, com restauração das janelas nas recargas
+- Introdução reconstruída a cada recarga, com área de trabalho inicial e preferências preservadas
 - Versão anterior em classic.html
 
 ## Executar localmente
@@ -77,3 +77,12 @@ O terminal da tela de entrada digita código ilustrativo em sincronia com a cons
 Para adicionar vídeos, coloque o MP4 sem áudio e a prévia JPG em assets/wall-motion e registre o nome e a orientação em jv-wall-videos.js. Preserve a resolução original e confira a semelhança visual com os fundos existentes.
 
 A revisão e as próximas tarefas estão em RELATORIO_REVISAO.md.
+
+## JV Desktop 4.1
+
+- Entrada com construção pixelada, código animado e opção de movimento na Central de Controle.
+- Vídeos locais em repetição, com prévia durante o carregamento e retomada após interação.
+- Vidro mais transparente, widgets compactos e dock com ampliação suave no desktop.
+- Música com player do YouTube acionado por clique, histórico de versões e calculadora com teclado.
+- Perfil com idade calculada em 9 de janeiro e GitHub público integrado.
+- Revisão semanal do código de referência e do perfil, com testes antes da publicação.

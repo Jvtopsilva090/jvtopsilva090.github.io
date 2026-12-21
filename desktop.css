@@ -27,7 +27,7 @@
 .launch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:14px}.launch-grid button{display:grid;justify-items:center;gap:6px;font-size:12px}.launch-grid .app-icon{width:49px;height:49px}
 @media(max-width:900px){.widgets{left:8px;width:150px}.profile{padding:9px;gap:6px}.profile .portrait{width:35px;height:35px}.profile b{font-size:15px}.profile small,.profile em{font-size:9px}.calendar-widget,.location{display:none}.clock-widget{width:78px;height:78px}.clock-widget .dial{transform:scale(.8)}.menus{gap:0}.menubar{gap:5px;padding:0 7px}.menubar button{padding:5px}.desktop-files{right:6px}}
 @media(max-width:620px){.menus,.widgets,.desktop-files{display:none}.menubar{height:33px}.workspace{inset:33px 0 66px}.window{left:5px!important;top:5px!important;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;resize:none;border-radius:12px}.finder-layout{display:flex;flex-direction:column}.sidebar{display:flex;gap:3px;overflow:auto;flex:none;border-right:0;border-bottom:1px solid var(--line);padding:5px}.sidebar small{display:none}.sidebar button{white-space:nowrap;width:auto;padding:6px;font-size:11px}.content,.app-content{padding:12px}.dock{gap:4px;padding:5px 6px 3px}.dock .app-icon{width:34px;height:34px;border-radius:9px}.hero-card{padding:9px;gap:8px}.portrait.large{width:48px;height:48px}.statusbar #dateButton{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 .dial{display:block}#widgetClock{display:grid;place-items:center}.ic-linkedin{--light:#5ab8f0;--dark:#1668a3}.ic-instagram{--light:#f6b35d;--dark:#a83ba1}.ic-notifications{--light:#bc9afa;--dark:#7250bd}
 .boot-console{position:absolute;left:3%;top:6%;font:11px/1.8 ui-monospace,monospace;color:#b9a6df55;animation:console-in 1.8s ease both;pointer-events:none}
 .boot-logo{background:linear-gradient(120deg,#f9f1ff,#ab87ff 50%,#edb2ff);background-clip:text;-webkit-text-fill-color:transparent;animation:logo-in .8s ease-out both}
@@ -89,7 +89,7 @@
 .lock button b{font-size:17px}.lock small{background:#13253c70;backdrop-filter:blur(16px);font-size:12px}.lock-hint{font-size:11px;opacity:.85}
 @media(max-width:900px){.profile .portrait{width:38px;height:38px}.clock-widget{width:86px;height:86px}.clock-widget .dial{width:76px;height:76px}.finder-layout{grid-template-columns:145px minmax(0,1fr)}}
 @media(max-width:620px){.finder-layout{display:flex;flex-direction:column}.sidebar{flex:none}.finder-layout>.content{flex:1;padding:10px 12px}.finder-path{display:none}.profile-hero{padding:11px;gap:10px;min-height:0}.profile-hero .portrait.large{width:68px;height:68px;border-radius:14px}.profile-hero h1{font-size:25px}.profile-hero .hero-role{font-size:12px}.profile-hero .hero-meta{font-size:10px}.profile-hero .action{font-size:10px;padding:6px 8px}.dock .app-icon{width:34px;height:34px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 
 /* GitHub integrado */
 .gh-app,.guide-app{--gh-border:#d0d7de;--gh-bg:#fff;--gh-soft:#f6f8fa;--gh-text:#1f2328;--gh-muted:#59636e;--gh-link:#0969da;color:var(--gh-text);background:var(--gh-bg)}
@@ -337,7 +337,7 @@
  .castle-code pre{padding:10vh 2vw;font-size:8px}
 }
 @media(max-width:370px){.unlock-person small{display:none}.unlock-action{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.castle-lock.constructing:before,.constructing .castle-code,.constructing .castle-code pre{animation:none!important;clip-path:none}.castle-code{display:none}}
+
 .castle-greeting{position:absolute;left:5%;bottom:18%;display:none;gap:4px;text-align:left}
 .constructing .castle-greeting{display:grid;animation:greeting-fade 2.6s ease both}
 .castle-greeting b{font:600 clamp(18px,2.2vw,34px) ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.06em;overflow:hidden;white-space:nowrap;width:13ch;border-right:2px solid #86f0e8;animation:hello-type .9s steps(13,end) both;color:#e2fffa}
@@ -345,7 +345,7 @@
 @keyframes hello-type{from{width:0}to{width:13ch}}
 @keyframes greeting-fade{0%,80%{opacity:1}100%{opacity:0}}
 @media(max-width:700px){.castle-greeting{left:5%;bottom:17%}}
-@media(prefers-reduced-motion:reduce){.castle-greeting,.constructing .castle-greeting{display:none!important}}
+
 
 /* Paisagens e movimento da área de trabalho */
 :root[data-wall=northern]{--wall:url('assets/wall-northern-lights.jpg')}
@@ -395,11 +395,7 @@
  .castle-code pre{font-size:8px}
  .castle-greeting{top:48%}
 }
-@media(prefers-reduced-motion:reduce){
- :root[data-motion=animated] .wallpaper{animation:none;will-change:auto}
- #wallFX{display:none!important}
- .castle-ready .castle-greeting{display:none!important}
-}
+
 .wall-guide-link{display:inline-block;margin:7px 0;font-size:12px;font-weight:650}
 body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
 
@@ -444,7 +440,7 @@ body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
  .castle-code{top:48px;left:14px;padding:6px 9px}
  .castle-code pre,.castle-code pre:last-child{font-size:9px;line-height:1.35}
 }
-@media(prefers-reduced-motion:reduce){.wall-video{display:none!important}}
+
 
 /* Barra superior */
 .menubar{height:40px;gap:12px;padding:0 14px;background:rgba(21,34,53,.72);backdrop-filter:blur(26px) saturate(155%);border-bottom:1px solid #e3f3ff40;box-shadow:0 2px 10px #0b1b3030}
@@ -493,7 +489,7 @@ body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
  .castle-time{top:32%}
 }
 @media(max-width:380px){.statusbar .status-tools button{width:24px;min-width:24px}.menubar .brand{padding:4px}}
-@media(prefers-reduced-motion:reduce){.castle-code{display:block}}
+
 
 /* Escrita do código durante a construção */
 .castle-code pre,.castle-code pre:last-child{white-space:pre-wrap;overflow-wrap:anywhere;min-height:14em}
@@ -512,7 +508,7 @@ body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
  .castle-time{top:35%}
  .castle-greeting{top:57%}
 }
-@media(prefers-reduced-motion:reduce){.constructing .code-cursor{display:none;animation:none}}
+
 
 /* Vidro para as superfícies do JV Desktop */
 :root {
@@ -567,3 +563,86 @@ body:has(#lock:not([hidden])) .wallpaper{animation-play-state:paused}
 .gh-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 .gh-filters .field{min-width:0;color:var(--gh-text);background:var(--gh-bg)}
 @media(max-width:620px){.gh-filters{grid-template-columns:1fr 1fr}.gh-filters label:first-child{grid-column:1/-1}}
+
+
+/* JV Desktop 4.1 — vidro leve e interface compacta */
+:root{
+ --glass:rgba(225,237,255,.38);--bar:rgba(215,231,255,.32);
+ --side:rgba(211,227,250,.29);--card:rgba(240,247,255,.26);
+ --line:rgba(110,145,190,.32);--glass-blur:blur(18px) saturate(145%);
+}
+:root[data-theme=dark]{
+ --glass:rgba(24,34,52,.46);--bar:rgba(30,42,62,.40);
+ --side:rgba(27,39,59,.36);--card:rgba(207,226,255,.10);
+ --line:rgba(211,228,255,.23);
+}
+.window,.popover,.search-box,.titlebar,.browser-bar,.finder-path,.gh-panel,
+ .gh-tabs,.gh-readme,.gh-repo-card,.gh-files,.gh-repo-summary{
+ -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+}
+.window,.popover,.search-box{background:var(--glass);border-color:rgba(220,236,255,.42)}
+.window .content,.window .app-content,.window-body{background:transparent}
+.gh-panel,.gh-readme,.gh-repo-card,.gh-files,.gh-repo-summary{background:var(--card)}
+.gh-panel{background:transparent}
+.menubar{background:rgba(23,39,63,.40)}
+.widgets{width:clamp(145px,13.5vw,195px);gap:7px;top:51px;left:12px}
+.widget{border-radius:15px;padding:8px 10px;background:rgba(44,69,107,.32);
+ -webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);
+ box-shadow:0 4px 14px #0b18362b;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s}
+.widget:hover{transform:translateX(3px);background:rgba(63,89,130,.48)}
+.terminal-widget code{font-size:9px;white-space:normal;margin-top:4px}
+.terminal-caption{font-size:10px;gap:4px}
+.profile{gap:7px}.profile .portrait{width:35px;height:35px}
+.profile b{font-size:15px}.profile small,.profile em,.location em{font-size:9px}
+.clock-widget,.clock-widget:has(.widget-digital){min-height:52px;padding:7px 9px;gap:7px;display:flex}
+.clock-widget .dial{width:36px;height:36px}
+.clock-widget .dial .number{font-size:5px;--radius:14px!important}
+.clock-widget .dial .hand[data-hand=h]{height:9px}
+.clock-widget .dial .hand[data-hand=m]{height:12px}
+.clock-widget .dial .hand[data-hand=s]{height:14px}
+.clock-widget-info b,.clock-widget .widget-digital{font-size:18px;letter-spacing:-.06em}
+.clock-widget-info small,.clock-widget:has(.widget-digital) .clock-widget-info small{font-size:9px}
+.github-widget small,.location small,.calendar-widget small{font-size:9px}
+.github-widget b,.location b{font-size:14px}.github-widget em{font-size:9px}
+.calendar-widget #miniCalendar{font-size:9px;gap:2px}
+.desktop-files{gap:8px;right:12px}
+.desktop-files button .app-icon{width:32px;height:32px;border-radius:9px}
+.desktop-files small{font-size:10px}
+.toast-stack{right:10px;top:44px;gap:5px;max-width:min(240px,85vw)}
+.toast{width:auto;max-width:min(240px,85vw);padding:8px 11px;border-radius:12px;
+ background:rgba(34,49,76,.55);font-size:11px;pointer-events:none}
+.toast b{margin-bottom:2px}.toast.leaving{opacity:0;transition:opacity .25s}
+.control-panel{max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain}
+.control-tile{min-height:48px;padding:7px 9px;gap:2px;border-radius:11px}
+.control-tile svg{width:18px;height:18px}
+.dock{gap:5px;padding:6px 9px 4px;background:rgba(218,234,255,.30);overflow:visible}
+.dock .app-icon{width:36px;height:36px;border-radius:10px}
+.dock button,.dock button:hover{transform:translateY(calc((1 - var(--magnify,1))*45px)) scale(var(--magnify,1))}
+.dock button{transition:transform .22s cubic-bezier(.2,.85,.25,1);will-change:transform}
+.dock button::before{content:attr(aria-label)}
+.calc{width:min(100%,300px);padding:12px;border-radius:18px;background:var(--card)}
+.calc-display{text-align:right;min-height:64px;padding:12px;overflow:hidden;text-overflow:ellipsis}
+.calc-keys{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.calc-keys button{min-height:42px;border-radius:12px;background:var(--card);font-weight:650}
+.calc-keys button.op{background:#537ed0;color:white}
+.focused-photo{display:block;width:min(100%,320px);max-height:48vh;object-fit:cover;object-position:50% 15%;border-radius:18px;margin:12px auto}
+.music-player{display:flex;gap:14px;align-items:center;padding:14px;background:var(--card);border-radius:16px}
+.music-art{display:grid;place-items:center;width:70px;height:70px;border-radius:16px;background:linear-gradient(135deg,#5480c7,#7759b7);color:white}
+.music-art svg{width:32px;height:32px}.music-form{margin:16px 0;display:grid;gap:5px}
+.music-form>div{display:flex;gap:6px}.music-form input{min-width:0}
+#musicFrame iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:12px}
+.version-row{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
+.version-row small{color:var(--muted)}
+.ic-music{--light:#f25a7b;--dark:#b92348}
+:root[data-ui-motion=reduce] *, :root[data-ui-motion=reduce] *::before,
+ :root[data-ui-motion=reduce] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+:root[data-ui-motion=reduce] .wall-video,:root[data-ui-motion=reduce] #wallFX{display:none!important}
+:root[data-ui-motion=reduce] .castle-greeting{display:grid}
+:root[data-ui-motion=reduce] .code-cursor{display:none}
+@media(max-width:700px){
+ .dock{overflow-x:auto;overflow-y:hidden;max-width:calc(100% - 12px);gap:4px;padding:5px 7px}
+ .dock .app-icon{width:32px;height:32px}
+ .dock button,.dock button:hover{transform:none;will-change:auto}
+ .control-panel{max-height:calc(100dvh - 84px)}
+}
+.gh-readme-image{display:block;max-width:100%;height:auto;margin:6px auto}
