@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="JV Nexus">
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#23203a"/><stop offset="1" stop-color="#100d1e"/></linearGradient>
+<linearGradient id="jv" x2="1" y2="1"><stop stop-color="#e1bdff"/><stop offset=".48" stop-color="#ad59ff"/><stop offset="1" stop-color="#6c31d5"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect x="5" y="5" width="246" height="246" rx="48" fill="url(#bg)" stroke="#8549db" stroke-width="3"/>
+<path d="M36 90 128 35l92 55v78l-92 54-92-54z" fill="none" stroke="#a34bff" opacity=".55" stroke-width="3"/>
+<path d="M54 158 95 96h43l-34 57q-9 15-29 15H43zm80-62h29l-5 41 33-41h34l-65 72h-33z" fill="#aa4bff" filter="url(#glow)" opacity=".8"/>
+<path d="M54 158 95 96h43l-34 57q-9 15-29 15H43zm80-62h29l-5 41 33-41h34l-65 72h-33z" fill="url(#jv)"/>
+<path d="M55 182h146" stroke="#a85aff" stroke-width="2" opacity=".7"/>
+</svg>

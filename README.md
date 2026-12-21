@@ -53,3 +53,11 @@ Em Ajustes ou na Central de controle, escolha entre Goiânia, Aurora, Noturno e 
 A galeria permite escolher o enquadramento da foto original. O enquadramento aproximado é o padrão e pode ser desativado na galeria. As preferências são locais ao navegador.
 
 Os banners são ilustrações dos projetos. Para regenerá-los, execute `node scripts/build_banners.cjs`. A interface adapta a navegação e as janelas para telas menores e respeita a preferência de movimento reduzido.
+
+## Entrada e projetos
+
+A cada recarga, o portfólio apresenta a construção do castelo ao amanhecer e a saudação Java Hello World. O visitante entra pelo botão ou pela tecla Enter. As janelas e preferências continuam salvas localmente. A entrada é uma apresentação visual e não realiza autenticação.
+
+Os banners usam os ícones de JV Simulados, Gestão de Ouro e JV Connect dos respectivos projetos. O símbolo JV Nexus foi redesenhado com base na identidade roxa e grafite. Os ícones de Calculadora e TechStore são ilustrações próprias. Projetos locais e privados são apresentados sem links para seus repositórios.
+
+A foto de perfil utiliza a segunda imagem enviada pelo proprietário, com enquadramento responsivo.

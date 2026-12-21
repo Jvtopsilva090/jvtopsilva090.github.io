@@ -15,11 +15,11 @@ run("prefs.clockStyle='analog'");assert(run("clockView({data:{}})").includes('da
 assert(run("clockView({data:{mode:'stopwatch'}})").includes('stopwatchValue'));
 assert.equal(run('formatStop(62340)'),'01:02.34');
 run("localStorage.setItem('jv-desktop-note','nota salva')");assert.equal(run('readNote()'),'nota salva');
-assert(run("projectCards()").includes('project-art'));
+assert(run("projectCards()").includes('project-banner'));
 assert(!run("finderPage('about')").includes('undefined'));
 assert(run("finderPage('about')").includes('profile-hero'));
 for(const f of ['assets/joao-vitor-profile.webp','assets/goiania-evening.webp'])assert(fs.existsSync(f),f);
-assert(run("portrait()").includes('assets/joao-vitor-profile.webp'));
+assert(run("portrait()").includes('assets/joao-vitor-portrait-v2.webp'));
 for(const f of ['Joao_Vitor_Curriculo.pdf','qr-github.svg','qr-linkedin.svg','qr-instagram.svg'])assert(fs.existsSync('assets/'+f),f);
 assert(run('socialQrCards()').includes('qr-github.svg'));
 assert(run("browserPage('github',{page:'profile'})").includes('ghPanel'));
@@ -33,5 +33,5 @@ console.log('Aplicativos, GitHub, guia, PDF, relógio e imagens verificados.');
 
 assert(run("birthday(0,9)"));assert(!run("birthday(1,9)"));
 assert(run("wallCards()").includes('data-preview="aurora"'));
-assert(run("projectCards()").includes('banner-jv-simulados.svg'));
+assert(run("projectCards()").includes('icon-jv-simulados.webp'));
 for(const f of ['wall-aurora.svg','wall-midnight.svg','wall-sunset.svg','banner-jv-simulados.svg','banner-calculadora-cpl.svg','banner-projeto-crud.svg','banner-techstore.svg'])assert(fs.existsSync('assets/'+f),f);

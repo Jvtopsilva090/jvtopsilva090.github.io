@@ -20,13 +20,30 @@ const nav=(id,page,label)=>'<button class="action secondary" data-nav="'+id+'" d
 const external=(url,label)=>'<a class="action" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
 const tags=arr=>'<div class="tags">'+arr.map(t=>'<span class="tag">'+escapeHTML(t)+'</span>').join('')+'</div>';
 const eyebrow=t=>'<span class="eyebrow">'+t+'</span>';
-const bannerIds={'jv-simulados':'jv-simulados','CalculadoraCPL':'calculadora-cpl','ProjetoCRUDFACUL':'projeto-crud','TechStore':'techstore'};
+const projectVisuals={
+ 'jv-simulados':['icon-jv-simulados.webp','blue','ESTUDOS'],
+ 'CalculadoraCPL':['icon-calculadora.svg','slate','JAVA DESKTOP'],
+ 'ProjetoCRUDFACUL':['icon-projeto-crud.webp','teal','FLUTTER'],
+ 'TechStore':['icon-techstore.svg','violet','ARQUITETURA'],
+ 'nexus-local':['icon-jv-nexus.svg','purple','FIVEM'],
+ 'ouro-local':['icon-gestao-ouro.webp','gold','GESTÃO'],
+ 'connect-local':['icon-jv-connect.webp','indigo','MOBILE']
+};
+const showcases=[
+ ['JV Nexus','Painel de desenvolvimento para servidor de testes FiveM, com ferramentas de administração, mundo e configurações.','Interface · FiveM · Ferramentas','nexus-local'],
+ ['J.V. Gestão de Ouro','Aplicativo de gestão de ouro e prata com movimentações e acompanhamento do fluxo de produção.','Flutter · Gestão · Banco de dados','ouro-local'],
+ ['JV Connect','Aplicativo de conexão com interface para dispositivos móveis.','Mobile · Flutter','connect-local']
+];
 function projectArt(name,stack,index=0,repo=''){
- const id=bannerIds[repo];
- return id?'<div class="project-art banner-art"><img src="assets/banner-'+id+'.svg" alt="Banner ilustrativo de '+escapeHTML(name)+'" loading="lazy"></div>':'';
+ const v=projectVisuals[repo];if(!v)return '';
+ return '<div class="project-banner banner-'+v[1]+'"><div class="banner-copy"><span>'+v[2]+'</span><strong>'+escapeHTML(name)+'</strong><small>'+escapeHTML(stack.split(' · ').slice(0,2).join(' · '))+'</small></div><div class="banner-emblem"><img src="assets/'+v[0]+'" alt="Ícone de '+escapeHTML(name)+'" loading="lazy"></div></div>';
 }
-function projectCards(only){
- return projects.filter(p=>!only||p[3]===only).map(([name,desc,stack,repo],i)=>'<article class="project-card">'+projectArt(name,stack,i,repo)+eyebrow('Projeto')+'<h2>'+name+'</h2><p>'+desc+'</p>'+tags(stack.split(' · '))+'<div class="actions">'+button('Ver no navegador interno','browser','repo:'+repo)+external(ghURL.replace(ghUser,ghUser)+'/'+repo,'Código')+(repo==='jv-simulados'?external(ghURL+'/'+repo+'/releases/latest','Releases'):'')+'</div></article>').join('');
+function projectCards(only,includeLocal=true){
+ const list=includeLocal?[...showcases,...projects]:projects;
+ return list.filter(p=>!only||p[3]===only).map(([name,desc,stack,repo],i)=>{
+  const local=repo.endsWith('-local');
+  return '<article class="project-card">'+projectArt(name,stack,i,repo)+eyebrow(local?'Projeto pessoal':'Projeto')+'<h2>'+escapeHTML(name)+'</h2><p>'+escapeHTML(desc)+'</p>'+tags(stack.split(' · '))+(local?'<p class="project-availability">Apresentação do projeto.</p>':'<div class="actions">'+button('Ver no navegador interno','browser','repo:'+repo)+external(ghURL+'/'+repo,'Código')+(repo==='jv-simulados'?external(ghURL+'/'+repo+'/releases/latest','Releases'):'')+'</div>')+'</article>';
+ }).join('');
 }
 function sidebar(w){
  const groups=[['Favoritos',['about','education','achievements','projects','skills','documents','applications']],['Etiquetas',['featured','opensource','learning']]];
@@ -36,7 +53,7 @@ function finderPage(p){
  switch(p){
  case 'about':return '<div class="hero-card profile-hero">'+portrait('large')+'<div><span class="status">● Aberto a oportunidades</span><h1>João Vitor</h1><p class="hero-role">Desenvolvedor Backend & Mobile</p><p class="hero-meta">⌖ Goiânia, GO · PUC Goiás</p><div class="actions">'+button('Ver currículo','documents','resume')+button('Contato','mail')+button('GitHub ↗','github')+'</div></div></div><h2>Bem-vindo ao meu espaço</h2><p>Sou João Vitor Ferreira da Silva, desenvolvedor com foco em backend, aplicativos mobile e automação. Construo sistemas com Java, Flutter e bancos de dados.</p><h2>O que eu faço</h2><div class="cards">'+[['code','Backend e APIs','Java, Spring Boot e integração de serviços.'],['projects','Mobile e desktop','Flutter, Dart e aplicações desktop.'],['terminal','Automação','Scripts e ferramentas para Linux e Windows.'],['documents','Dados','Modelagem e integração de bancos de dados.']].map(([i,t,d])=>'<article class="card">'+icon(i)+'<h3>'+t+'</h3><p>'+d+'</p></article>').join('')+'</div><h2>O que me motiva</h2><p>Resolver problemas reais, aprender continuamente e transformar ideias em aplicações que as pessoas possam usar.</p><h2>Além do código</h2><p>Interesso-me por tecnologia, jogos, modelagem 3D e projetos de automação.</p><div class="actions">'+button('Explorar projetos','finder','projects')+button('Sobre as tecnologias','finder','skills')+'</div>';
  case 'projects':case 'featured':return eyebrow('Portfólio')+'<h1>'+(p==='featured'?'Projetos em destaque':'Projetos')+'</h1>'+projectCards();
- case 'opensource':return eyebrow('Repositórios')+'<h1>Código aberto</h1><p>Explore os repositórios públicos disponíveis no GitHub.</p>'+button('Abrir GitHub','github')+projectCards();
+ case 'opensource':return eyebrow('Repositórios')+'<h1>Código aberto</h1><p>Explore os repositórios públicos disponíveis no GitHub.</p>'+button('Abrir GitHub','github')+projectCards(undefined,false);
  case 'skills':return eyebrow('Stack')+'<h1>Tecnologias</h1>'+tags(skills)+'<h2>Áreas de interesse</h2><p>Backend, mobile, aplicações desktop, APIs REST, bancos de dados e automação.</p>';
  case 'education':return eyebrow('Trajetória')+'<h1>Formação</h1><article class="project-card"><h2>Análise e Desenvolvimento de Sistemas</h2><p>PUC Goiás · EAD</p><p>Estudos de arquitetura de software, testes e desenvolvimento de aplicações.</p></article>'+button('Ver aprendizado','finder','learning');
  case 'achievements':return eyebrow('Coleção')+'<h1>Certificados</h1><div class="empty">As imagens dos certificados ainda não foram adicionadas.</div>'+button('Ver formação','finder','education');
@@ -211,7 +228,7 @@ function renderApp(id,w){
  case 'notes':return '<div class="app-content">'+eyebrow('Bloco de notas')+'<h1>Notas</h1><textarea id="noteText" class="field note-area" placeholder="Escreva suas notas aqui…">'+escapeHTML(w.data.text||'')+'</textarea><p>Salvo neste navegador.</p></div>';
  case 'launchpad':return '<div class="app-content"><h1>Aplicativos</h1>'+launchGrid()+'</div>';
  case 'code':return codeView(w);
- case 'photos':return '<div class="app-content">'+eyebrow('Galeria')+'<h1>Fotos</h1><div class="hero-card">'+portrait('large')+'<div><h2>Foto de perfil</h2><p>Foto de perfil de João Vitor. Escolha o enquadramento nas opções abaixo.</p></div></div><div class="photo-choices"><button data-portrait="original" class="photo-choice"><img src="assets/joao-vitor-profile.webp" alt=""><b>Foto original</b></button><button data-portrait="focused" class="photo-choice"><img src="assets/joao-vitor-profile.webp" alt=""><b>Enquadramento aproximado</b></button></div><p>O enquadramento ajusta a apresentação da foto original.</p></div>';
+ case 'photos':return '<div class="app-content">'+eyebrow('Galeria')+'<h1>Fotos</h1><div class="hero-card">'+portrait('large')+'<div><h2>Foto de perfil</h2><p>Foto de perfil de João Vitor. Escolha o enquadramento nas opções abaixo.</p></div></div><div class="photo-choices"><button data-portrait="original" class="photo-choice"><img src="assets/joao-vitor-portrait-v2.webp" alt=""><b>Foto original</b></button><button data-portrait="focused" class="photo-choice"><img src="assets/joao-vitor-portrait-v2.webp" alt=""><b>Enquadramento aproximado</b></button></div><p>O enquadramento ajusta a apresentação da foto original.</p></div>';
  case 'trash':return '<div class="app-content"><h1>Lixo</h1><div class="empty">Nenhum arquivo na lixeira.</div>'+button('Abrir versão clássica nos documentos','documents')+'</div>';
  case 'assistant':return assistantView(w);
  default:return '<div class="app-content"><h1>'+escapeHTML(apps[id])+'</h1></div>';
