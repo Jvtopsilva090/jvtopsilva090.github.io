@@ -11,6 +11,7 @@ create table jv_music_private.buckets (
   expires_at timestamptz not null,
   primary key (bucket, window_start)
 );
+alter table jv_music_private.buckets enable row level security;
 create index jv_music_buckets_expiry on jv_music_private.buckets (expires_at);
 revoke all on jv_music_private.buckets from public, anon, authenticated;
 
