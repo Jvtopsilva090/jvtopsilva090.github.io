@@ -281,7 +281,7 @@ function init(){
    el.style.top=Math.max(4,Math.min(parseFloat(el.style.top)||4,maxTop))+'px';
   });save();
  });
- $('unlock').onclick=unlockDesktop;
+ $('unlock').onclick=unlockDesktop;$('unlock').disabled=false;
  $('brand').onclick=()=>showMenu('brand',$('brand'));
  $('mobileMenu').onclick=()=>showMenu('mobile',$('mobileMenu'));
  $('noticeButton').innerHTML=svg('bell');$('noticeButton').onclick=()=>openWin('notifications');
