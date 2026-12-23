@@ -91,12 +91,8 @@ A revisão e as próximas tarefas estão em RELATORIO_REVISAO.md.
 
 O player incorporado oficial do YouTube reproduz as faixas disponíveis para incorporação. A biblioteca local oferece playlists por artista, favoritos, histórico e fila. A busca local e a inserção de links funcionam sem credenciais.
 
-### Configuração única do responsável pelo site
+### Integração e implantação
 
-A busca online usa a autorização OAuth da conta conectada. Configure o cliente OAuth Web e a origem JavaScript autorizada `https://jvtopsilva090.github.io`, preenchendo somente `googleOAuthClientId` em `jv-music-config.js`. Configure a tela de consentimento e verifique os requisitos de publicação e verificação do escopo `youtube.readonly`. No modo de teste, apenas usuários de teste autorizados podem conectar.
+O login usa Supabase Auth com PKCE e autorização Google de leitura. A busca online utiliza a Edge Function e depende da implantação da migração de limites e da função no Supabase. As playlists pessoais usam o token OAuth Google mantido apenas em memória. Após recarregar a página, pode ser necessário reconectar o YouTube.
 
-Não publique chaves de API sem restrição de aplicação. O campo `youtubeApiKey` pode permanecer vazio. Nunca inclua segredos de cliente ou tokens no repositório. O token OAuth fica na memória da sessão.
-
-A conta conectada permite consultar playlists do YouTube pela API oficial, sem importar histórico ou recomendações do YouTube Music. A biblioteca local funciona sem login. O YouTube pode exibir anúncios próprios.
-
-Verificações locais: `node tests/music.test.cjs` e `node tests/desktop.test.cjs`.
+Consulte [a documentação técnica do JV Music](docs/JV_MUSIC.md) para implantação, segurança, testes e verificação OAuth. Execute `npm test` e `npm run test:browser` após `npm ci`. Para reconstruir o SDK local, execute `npm run build:music`.
