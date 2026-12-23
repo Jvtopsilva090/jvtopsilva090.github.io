@@ -20,7 +20,19 @@ O token OAuth atende às playlists pessoais e pode atender a outras chamadas Goo
 
 ## Implantação no Supabase
 
-**Pendente de aprovação e backup de produção.** Os arquivos foram preparados e testados localmente. A publicação do GitHub Pages não implanta a função nem a migração.
+Em 23/12/2026, a migração foi aplicada pelo SQL Editor no projeto de produção e `quick-task` foi atualizada pelo painel de Edge Functions. O painel confirmou a atualização. A execução manual no SQL Editor pode não registrar a versão no histórico do Supabase CLI. Confira os objetos e o histórico antes de qualquer `db push` e não execute a migração novamente. A publicação do GitHub Pages não implanta a função nem a migração.
+
+### Evidências de validação
+
+- O banco confirmou o schema privado, os dois RPCs e a RLS ativa. `anon` e `authenticated` não têm execução dos RPCs. `service_role` tem execução.
+- Um teste transacional em produção aceitou 12 chamadas e rejeitou a 13ª. A transação foi revertida. Um tipo inválido de reserva foi rejeitado.
+- O endpoint publicado respondeu 204 ao preflight, 401 sem autenticação e com JWT inválido, e 403 para uma origem externa.
+- No Edge desktop, o login Google existente retornou ao aplicativo, a pesquisa carregou resultados reais e uma playlist pessoal abriu com suas faixas. O player incorporado carregou a duração e exibiu publicidade do YouTube.
+- Após recarga, a sessão Supabase permaneceu conectada. A consulta de playlists exigiu reconexão ao Google porque o token do provedor fica apenas em memória. O logout local foi verificado.
+- Duas pesquisas idênticas em produção elevaram o contador global de reservas de 1 para 2, resultado compatível com um acerto de cache. A medida não garante afinidade entre instâncias nem exclui tráfego concorrente.
+- Os testes locais cobrem desktop e larguras de 390 e 320 pixels com serviços e player simulados. O teste `node tests/music-live.test.cjs` também verificou a biblioteca e o layout no GitHub Pages em 1280, 390 e 320 pixels com emulação do Chrome. Eles não substituem testes em um telefone físico.
+
+### Procedimento para uma nova implantação
 
 1. Faça backup e revise o estado e o histórico de migrações do projeto `ofpbcokacmniudesaild`. Confirme que os nomes `jv_music_private`, `jv_music_rate_gate` e `jv_music_reserve` estão livres. A migração falha se houver conflito e não altera tabelas existentes.
 2. Após aprovação da migração, aplique somente `supabase/migrations/20261223000100_jv_music_limits.sql` pelo SQL Editor ou pelo fluxo de migrações já adotado no projeto. Confira o histórico antes de usar `supabase db push` para evitar aplicar outras alterações. Não execute a migração duas vezes.

@@ -10,6 +10,7 @@
     "test": "npm run check:edge && node tests/music.test.cjs && node tests/music-backend.test.cjs && node tests/desktop.test.cjs",
     "build:music": "esbuild src/music-auth.js --bundle --minify --format=iife --platform=browser --target=es2020 --outfile=assets/jv-music-auth.js",
     "test:browser": "node tests/music-browser.test.cjs",
+    "test:live": "node tests/music-live.test.cjs",
     "check:edge": "tsc -p supabase/functions/quick-task/tsconfig.json"
   },
   "repository": {
