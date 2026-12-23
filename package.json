@@ -1,0 +1,36 @@
+{
+  "name": "jvtopsilva090.github.io",
+  "version": "1.0.0",
+  "description": "Portfólio interativo de João Vitor Ferreira da Silva, publicado no GitHub Pages.",
+  "main": "desktop.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "npm run check:edge && node tests/music.test.cjs && node tests/music-backend.test.cjs && node tests/desktop.test.cjs",
+    "build:music": "esbuild src/music-auth.js --bundle --minify --format=iife --platform=browser --target=es2020 --outfile=assets/jv-music-auth.js",
+    "test:browser": "node tests/music-browser.test.cjs",
+    "check:edge": "tsc -p supabase/functions/quick-task/tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jvtopsilva090/jvtopsilva090.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Jvtopsilva090/jvtopsilva090.github.io/issues"
+  },
+  "homepage": "https://github.com/Jvtopsilva090/jvtopsilva090.github.io#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

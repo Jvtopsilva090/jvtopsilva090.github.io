@@ -1,0 +1,4 @@
+project_id = "ofpbcokacmniudesaild"
+
+[functions.quick-task]
+verify_jwt = true
