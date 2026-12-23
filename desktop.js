@@ -223,6 +223,10 @@ function startBoot(replay=false){
 function unlockDesktop(){
  clearTimeout(bootTimer);stopCastleBuild();$('lock').classList.remove('constructing','castle-ready');$('lock').hidden=true;
  $('desktop').inert=false;$('desktop').hidden=false;syncWallpaperMotion();
+ const url=new URL(location.href);
+ if(url.searchParams.get('app')==='music'){
+  url.searchParams.delete('app');history.replaceState(null,'',url);openWin('music');
+ }
  const target=active&&wins.get(active);if(target&&!target.el.hidden)target.el.querySelector('.close')?.focus({preventScroll:true});
  
 }

@@ -1,5 +1,5 @@
-// Credenciais públicas do aplicativo Web. Nunca inclua o client_secret.
+// Public browser configuration. Server secrets belong only in Supabase.
 window.JV_MUSIC_CONFIG = Object.freeze({
-  "youtubeApiKey": "",
-  "googleOAuthClientId": "1009597691848-bmfp39j9f3rtuljio56b21brnbt51abj.apps.googleusercontent.com"
+  supabaseUrl: 'https://ofpbcokacmniudesaild.supabase.co',
+  supabasePublishableKey: 'sb_publishable_PHUiHxoOx8DdaVY4P_Oqsw_yJ9E-Aij'
 });

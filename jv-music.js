@@ -58,10 +58,11 @@ const musicState={
  recent:Array.isArray(musicSaved.recent)?musicSaved.recent:[],
  queue:[],current:null,player:null,ready:false,playing:false,shuffle:false,repeat:false,
  volume:Math.max(0,Math.min(100,Number.isFinite(musicSaved.volume)?musicSaved.volume:70)),
- results:[],query:'',searchSeq:0,interval:0,requested:false,playerPromise:null,key:musicConfig.youtubeApiKey||'',token:'',accountPlaylists:[],accountTracks:[],authBusy:false
+ results:[],query:'',searchSeq:0,interval:0,requested:false,playerPromise:null,token:'',accountPlaylists:[],accountTracks:[],authBusy:false,accountSeq:0,playlistNext:'',trackNext:'',accountId:'',accountTitle:''
 };
+function musicStoredTrack(t){return t?.apiData?{id:t.id,title:'Vídeo '+t.id,artist:'YouTube',apiData:true}:t}
 function musicSave(){
- try{localStorage.setItem(musicStorageKey,JSON.stringify({favorites:musicState.favorites,library:musicState.library,recent:musicState.recent,volume:musicState.volume}))}catch{}
+ try{localStorage.setItem(musicStorageKey,JSON.stringify({favorites:musicState.favorites,library:musicState.library.map(musicStoredTrack),recent:musicState.recent.map(musicStoredTrack),volume:musicState.volume}))}catch{}
 }
 function musicUnique(list){return [...new Map(list.filter(x=>x&&/^[\w-]{11}$/.test(x.id)).map(x=>[x.id,x])).values()]}
 function musicAll(){return musicDedup([...musicState.library,...musicCatalog])}
@@ -106,11 +107,18 @@ function musicView(){
   if(!c)return '';
   return '<button class="action secondary" data-jm-view="collections">← Playlists</button><h2>'+escapeHTML(c.name)+'</h2><p>'+escapeHTML(c.description)+'</p><button class="action" data-jm-play-all="'+id+'">▶ Tocar playlist</button>'+musicRows(tracks,'Playlist vazia.');
  }
- if(s.view==='account')return '<h2>Conta YouTube</h2><p>Conecte sua conta Google para consultar suas playlists do YouTube. A autorização é somente leitura e dura esta sessão.</p>'+
- (s.token?'<button class="action secondary" data-jm-action="sign-out">Desconectar</button>':'<button class="action" data-jm-action="sign-in" '+(s.authBusy?'disabled':'')+'>Conectar com Google</button>')+
- (!musicConfig.googleOAuthClientId?'<p>A conexão ainda precisa ser habilitada pelo responsável pelo site.</p>':'')+
- (s.token?'<h3>Suas playlists</h3><div class="jm-tracks">'+s.accountPlaylists.map(p=>'<button class="jm-account-list" data-jm-account-list="'+p.id+'">'+escapeHTML(p.title)+'</button>').join('')+'</div>':'');
- if(s.view==='account-tracks')return '<button class="action secondary" data-jm-view="account">← Suas playlists</button><h2>'+escapeHTML(s.accountTitle||'Playlist')+'</h2>'+musicRows(s.accountTracks,'Nenhuma faixa disponível.');
+ if(s.view==='account'){
+  const auth=window.JVMusicAuth?.state;
+  return '<h2>Conta YouTube</h2><p>Entre com Google para consultar suas playlists com acesso somente de leitura.</p>'+
+   (auth?.user?'<p>Conectado como '+escapeHTML(auth.user.email||'usuário')+'</p><button class="action secondary" data-jm-action="sign-out">Sair</button>':
+    '<button class="action" data-jm-action="sign-in" '+(!auth?.ready||s.authBusy?'disabled':'')+'>Conectar com Google</button>')+
+   (auth?.error?'<p>'+escapeHTML(auth.error)+'</p>':'')+
+   (auth?.user?(auth.providerToken?'<h3>Suas playlists</h3><div class="jm-tracks">'+s.accountPlaylists.map(p=>'<button class="jm-account-list" data-jm-account-list="'+escapeHTML(p.id)+'">'+escapeHTML(p.title)+'</button>').join('')+'</div>'+
+    (s.playlistNext?'<button class="action secondary" data-jm-action="more-playlists">Mais playlists</button>':''):
+    '<p>A autorização do YouTube precisa ser renovada nesta aba.</p><button class="action" data-jm-action="sign-in">Reconectar YouTube</button>'):'');
+ }
+ if(s.view==='account-tracks')return '<button class="action secondary" data-jm-view="account">← Suas playlists</button><h2>'+escapeHTML(s.accountTitle||'Playlist')+'</h2>'+musicRows(s.accountTracks,'Nenhuma faixa disponível.')+
+  (s.trackNext?'<button class="action secondary" data-jm-action="more-tracks">Mais faixas</button>':'');
  if(s.view==='library')return '<h2>Minha biblioteca</h2><p>Favoritos e links salvos neste navegador.</p><h3>Salvas</h3>'+musicRows(musicDedup([...s.library,...musicAll().filter(t=>s.favorites.includes(t.id))]),'Sua biblioteca está vazia.')+'<div class="jm-section-head"><h3>Ouvidas recentemente</h3><button data-jm-action="clear-recent">Limpar histórico</button></div>'+musicRows(musicDedup(s.recent),'Nenhuma música recente.');
  if(s.view==='queue')return '<h2>Próximas músicas</h2>'+musicRows(s.queue,'A fila está vazia.');
  if(s.view==='search')return '<h2>Resultados</h2><p>'+escapeHTML(s.query)+'</p>'+musicRows(s.results,'Nenhum resultado na biblioteca. Cole um link ou pesquise no YouTube Music.')+
@@ -210,81 +218,111 @@ function musicClose(){
  if(s.player){try{s.player.destroy()}catch{}}
  s.player=null;s.ready=false;s.playing=false;s.requested=false;s.playerPromise=null;s.current=null;
 }
-async function musicRequest(path,params){
- const s=musicState;
- if(!s.key&&!s.token)throw Error('Conecte sua conta Google para pesquisar no YouTube.');
- const query=new URLSearchParams(params);
- if(s.key&&!s.token)query.set('key',s.key);
- const response=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+query,{
-  headers:s.token?{Authorization:'Bearer '+s.token}:{}
- });
- if(!response.ok)throw Error('YouTube indisponível ou cota esgotada. Tente novamente mais tarde.');
+// Personal playlists require a Google OAuth token. Public search uses the server key.
+async function musicGoogleRequest(path,params){
+ const token=window.JVMusicAuth?.state.providerToken;
+ if(!token)throw Error('Reconecte o YouTube para consultar suas playlists.');
+ let response;
+ try{response=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams(params),{
+  headers:{Authorization:'Bearer '+token},cache:'no-store'
+ });}catch{throw Error('Não foi possível acessar o YouTube.');}
+ if(response.status===401){
+  if(window.JVMusicAuth?.state.providerToken===token)window.JVMusicAuth.state.providerToken='';
+  musicClearAccount();musicRefresh();
+  throw Error('Autorização do YouTube expirada. Reconecte a conta.');
+ }
+ if(!response.ok)throw Error(response.status===403?'Acesso ao YouTube negado ou cota esgotada.':'YouTube indisponível. Tente novamente.');
  return response.json();
 }
+let musicHydrating=false;
+async function musicHydrate(){
+ if(musicHydrating||!window.JVMusicAuth?.state.user)return;
+ const tracks=[...musicState.library,...musicState.recent].filter(t=>t?.apiData&&t.title==='Vídeo '+t.id);
+ const ids=[...new Set(tracks.map(t=>t.id))].filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id));
+ if(!ids.length)return;
+ musicHydrating=true;
+ try{
+  const items=await window.JVMusicAuth.videos(ids.slice(0,50));
+  const byId=new Map(items.map(t=>[t.id,t]));
+  for(const t of tracks){const fresh=byId.get(t.id);if(fresh)Object.assign(t,fresh);}
+  if(musicState.view==='library')musicRefresh();
+ }catch{/* Saved video IDs remain usable when the service is unavailable. */}
+ finally{musicHydrating=false;}
+}
 async function musicSearch(q){
- const s=musicState,id=musicVideoId(q);++s.searchSeq;
+ const s=musicState,id=musicVideoId(q),seq=++s.searchSeq;
  if(id){
   const found=musicAll().find(t=>t.id===id)||{id,title:'Vídeo '+id,artist:'YouTube'};
   s.library=musicDedup([found,...s.library]);musicSave();s.results=[found];s.query=q;s.view='search';musicRefresh();return;
  }
  s.query=q;s.view='search';const words=musicNormalize(q).split(' ').filter(Boolean);
  s.results=musicAll().filter(t=>words.every(w=>musicNormalize(t.title+' '+t.artist).includes(w)));musicRefresh();
- const seq=s.searchSeq;if(!s.key&&!s.token){musicStatus('Busca local. Conecte a conta Google para pesquisar no YouTube.');return}
+ if(!window.JVMusicAuth?.state.user){musicStatus('Busca local. Entre com Google para pesquisar online.');return;}
  musicStatus('Buscando músicas no YouTube…');
  try{
-  const data=await musicRequest('search',{part:'snippet',type:'video',videoCategoryId:'10',videoEmbeddable:'true',maxResults:'20',q});
+  const items=await window.JVMusicAuth.search(q);
   if(seq!==s.searchSeq||s.view!=='search')return;
-  s.results=musicDedup((data.items||[]).map(x=>({id:x.id?.videoId,title:x.snippet?.title||'Vídeo',artist:x.snippet?.channelTitle||'YouTube'})));
+  s.results=musicDedup(items.filter(t=>t&&typeof t.title==='string').map(t=>({...t,apiData:true})));
   musicRefresh();musicStatus(s.results.length?'Resultados carregados.':'Nenhum resultado encontrado.');
- }catch(e){if(seq===s.searchSeq)musicStatus(e.message)}
-}
-let musicIdentityPromise;
-function musicIdentity(){
- if(window.google?.accounts?.oauth2)return Promise.resolve(window.google.accounts.oauth2);
- if(musicIdentityPromise)return musicIdentityPromise;
- musicIdentityPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;
-  script.onload=()=>window.google?.accounts?.oauth2?resolve(window.google.accounts.oauth2):reject(Error('Login indisponível.'));
-  script.onerror=()=>{musicIdentityPromise=null;script.remove();reject(Error('Não foi possível carregar o login.'))};
-  document.head.appendChild(script);
- });return musicIdentityPromise;
+ }catch(e){if(seq===s.searchSeq)musicStatus(e.message||'Busca indisponível.');}
 }
 async function musicSignIn(){
- const s=musicState;
- if(!musicConfig.googleOAuthClientId){musicStatus('O responsável pelo site precisa configurar o ID OAuth do Google.');return}
- if(s.authBusy)return;
+ const s=musicState;if(s.authBusy)return;
  s.authBusy=true;musicRefresh();
- try{
-  const oauth=await musicIdentity();
-  const client=oauth.initTokenClient({client_id:musicConfig.googleOAuthClientId,scope:'https://www.googleapis.com/auth/youtube.readonly',
-   callback:async response=>{
-    s.authBusy=false;
-    if(response.error||!response.access_token){musicStatus('Conexão cancelada ou recusada.');musicRefresh();return}
-    s.token=response.access_token;
-    const token=s.token;setTimeout(()=>{if(s.token===token){s.token='';s.accountPlaylists=[];s.accountTracks=[];s.queue=[];musicClose();const stage=document.getElementById('jmStage');if(stage)stage.innerHTML='<div id="jmPlayerHost" class="jm-placeholder">'+svg('music')+'<span>Selecione uma música</span></div>';musicStatus('Sessão Google expirada. Conecte novamente.');musicRefresh()}},Math.max(1,Number(response.expires_in)||3600)*1000);
-    musicStatus('Conta conectada. Carregando playlists…');musicRefresh();
-    try{
-     const data=await musicRequest('playlists',{part:'snippet',mine:'true',maxResults:'50'});
-     if(s.token!==response.access_token)return;
-     s.accountPlaylists=(data.items||[]).map(p=>({id:p.id,title:p.snippet?.title||'Playlist'}));
-     musicStatus(data.nextPageToken?'Primeiras 50 playlists carregadas.':'Playlists carregadas.');musicRefresh();
-    }catch(e){musicStatus(e.message)}
-   },error_callback:()=>{s.authBusy=false;musicStatus('Login não concluído.');musicRefresh()}
-  });
-  client.requestAccessToken({prompt:'consent'});
- }catch(e){s.authBusy=false;musicStatus(e.message);musicRefresh()}
+ try{await window.JVMusicAuth.signIn();}catch(e){musicStatus(e.message);}
+ finally{s.authBusy=false;musicRefresh();}
 }
-async function musicAccountList(id){
- const s=musicState;if(!s.token||!s.accountPlaylists.some(p=>p.id===id))return;
- musicStatus('Carregando playlist…');
+async function musicPlaylists(more=false){
+ const s=musicState,token=window.JVMusicAuth?.state.providerToken,seq=++s.accountSeq;
+ if(!token)return;
+ musicStatus('Carregando playlists…');
  try{
-  const data=await musicRequest('playlistItems',{part:'snippet,contentDetails',playlistId:id,maxResults:'50'});
-  if(!s.token)return;
-  s.accountTitle=s.accountPlaylists.find(p=>p.id===id)?.title;
-  s.accountTracks=musicDedup((data.items||[]).map(p=>({id:p.contentDetails?.videoId,title:p.snippet?.title||'Vídeo',artist:p.snippet?.videoOwnerChannelTitle||'YouTube',sessionOnly:true})));
-  s.view='account-tracks';musicRefresh();musicStatus(data.nextPageToken?'Primeiras 50 faixas carregadas.':'Playlist carregada.');
- }catch(e){musicStatus(e.message)}
+  const params={part:'snippet',mine:'true',maxResults:'50'};
+  if(more&&s.playlistNext)params.pageToken=s.playlistNext;
+  const data=await musicGoogleRequest('playlists',params);
+  if(seq!==s.accountSeq||window.JVMusicAuth?.state.providerToken!==token)return;
+  const lists=(data.items||[]).filter(p=>/^[\w-]+$/.test(p.id||'')).map(p=>({id:p.id,title:p.snippet?.title||'Playlist'}));
+  s.accountPlaylists=more?[...s.accountPlaylists,...lists]:lists;
+  s.playlistNext=data.nextPageToken||'';musicRefresh();musicStatus('Playlists carregadas.');
+ }catch(e){if(seq===s.accountSeq){musicRefresh();musicStatus(e.message);}}
 }
+async function musicAccountList(id,more=false){
+ const s=musicState,token=window.JVMusicAuth?.state.providerToken;
+ if(!token||!s.accountPlaylists.some(p=>p.id===id))return;
+ const seq=++s.accountSeq;musicStatus('Carregando playlist…');
+ try{
+  const params={part:'snippet,contentDetails',playlistId:id,maxResults:'50'};
+  if(more&&s.trackNext)params.pageToken=s.trackNext;
+  const data=await musicGoogleRequest('playlistItems',params);
+  if(seq!==s.accountSeq||window.JVMusicAuth?.state.providerToken!==token)return;
+  s.accountId=id;s.accountTitle=s.accountPlaylists.find(p=>p.id===id)?.title;
+  const tracks=(data.items||[]).map(p=>({id:p.contentDetails?.videoId,title:p.snippet?.title||'Vídeo',artist:p.snippet?.videoOwnerChannelTitle||'YouTube',sessionOnly:true}));
+  s.accountTracks=musicDedup(more?[...s.accountTracks,...tracks]:tracks);
+  s.trackNext=data.nextPageToken||'';s.view='account-tracks';musicRefresh();musicStatus('Playlist carregada.');
+ }catch(e){if(seq===s.accountSeq){musicRefresh();musicStatus(e.message);}}
+}
+function musicClearAccount(){
+ const s=musicState;++s.accountSeq;++s.searchSeq;
+ s.accountPlaylists=[];s.accountTracks=[];s.accountTitle='';s.accountId='';s.playlistNext='';s.trackNext='';
+ s.queue=s.queue.filter(t=>!t.sessionOnly);
+ if(s.current?.sessionOnly){
+  musicClose();const stage=document.getElementById('jmStage');
+  if(stage)stage.innerHTML='<div id="jmPlayerHost" class="jm-placeholder">'+svg('music')+'<span>Selecione uma música</span></div>';
+ }
+ if(s.view==='account-tracks')s.view='account';
+}
+window.addEventListener?.('jv-music-auth',()=>{
+ const auth=window.JVMusicAuth.state;
+ if(!auth.user||(!auth.providerToken&&musicState.accountPlaylists.length))musicClearAccount();
+ if(auth.user&&auth.providerToken){
+  try{if(sessionStorage.getItem('jv-music-oauth-return')){
+   sessionStorage.removeItem('jv-music-oauth-return');
+   if(typeof openWin==='function'){openWin('music');musicState.view='account';}
+  }}catch{}
+  if(musicState.view==='account'&&!musicState.accountPlaylists.length)musicPlaylists();
+ }
+ musicRefresh();
+});
 const musicPreviousRender=renderApp,musicPreviousBind=bindApp,musicPreviousClose=closeWin;
 renderApp=function(id,w){return id==='music'?musicShell():musicPreviousRender(id,w)};
 bindApp=function(id,w){if(id!=='music')return musicPreviousBind(id,w)};
@@ -302,7 +340,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.jmAccountList){musicAccountList(b.dataset.jmAccountList);return}
  if(b.dataset.jmView){
   s.view=b.dataset.jmView;musicRefresh();
-  if(s.view==='account'&&musicConfig.googleOAuthClientId)musicIdentity().catch(()=>musicStatus('Login indisponível.'));
+  if(s.view==='account'&&window.JVMusicAuth?.state.providerToken&&!s.accountPlaylists.length)musicPlaylists();
+  if(s.view==='library')musicHydrate();
   return
  }
  if(b.dataset.jmPlay){musicPlay(find(b.dataset.jmPlay));return}
@@ -322,10 +361,10 @@ document.addEventListener('click',e=>{
   case 'repeat':s.repeat=!s.repeat;musicRefresh();break;
   case 'clear-recent':s.recent=[];musicSave();musicRefresh();break;
   case 'sign-in':musicSignIn();break;
+  case 'more-playlists':musicPlaylists(true);break;
+  case 'more-tracks':musicAccountList(s.accountId,true);break;
   case 'sign-out':
-   s.token='';s.accountPlaylists=[];s.accountTracks=[];s.accountTitle='';
-   if(s.view==='account'){musicClose();s.queue=[];s.results=[];const stage=document.getElementById('jmStage');if(stage)stage.innerHTML='<div id="jmPlayerHost" class="jm-placeholder">'+svg('music')+'<span>Selecione uma música</span></div>'}
-   musicStatus('Conta desconectada.');musicRefresh();break;
+   window.JVMusicAuth.signOut().then(()=>{musicClearAccount();musicStatus('Conta desconectada.');musicRefresh();}).catch(e=>musicStatus(e.message));break;
  }
 });
 document.addEventListener('input',e=>{
